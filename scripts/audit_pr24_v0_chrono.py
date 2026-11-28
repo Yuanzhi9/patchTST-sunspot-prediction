@@ -94,6 +94,17 @@ def main() -> None:
                         for name in ("aux_aggregate.json", "aux_detail.csv", "aux_summary.csv"):
                             if not (out_dir / name).exists():
                                 errors.append(f"{marker}: missing auxiliary {name}")
+                        blocks_path = out_dir / "p24_recursive_blocks.csv"
+                        if not blocks_path.exists():
+                            errors.append(f"{marker}: missing recursive auxiliary blocks")
+                        else:
+                            blocks = pd.read_csv(blocks_path)
+                            if (
+                                len(blocks) != 6
+                                or "cycle_length_pred" not in blocks
+                                or blocks["cycle_length_pred"].isna().any()
+                            ):
+                                errors.append(f"{marker}: invalid recursive auxiliary blocks")
                     checked += 1
 
     observed_results = set((ROOT / "results").glob("*B26M-V0-*TSC*"))

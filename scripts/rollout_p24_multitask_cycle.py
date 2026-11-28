@@ -75,9 +75,10 @@ def main() -> None:
             {
                 "block_index": block_index,
                 "input_end_date": frame["date"].iloc[input_end].strftime("%Y-%m"),
-                "next_peak_raw_pred": float(aux_np[0] * scale[-1] + mean[-1]),
+                "next_peak_amplitude_pred": float(aux_np[0] * scale[-1] + mean[-1]),
                 "months_to_next_peak_pred": float(aux_np[1] * 12.0),
                 "months_to_next_trough_pred": float(aux_np[2] * 12.0),
+                "cycle_length_pred": float(aux_np[3] * 12.0),
             }
         )
         for lead in range(take):

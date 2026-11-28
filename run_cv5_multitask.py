@@ -101,6 +101,12 @@ def parse_args():
         default="fixed",
         choices=["fixed", "uncertainty"],
     )
+    parser.add_argument(
+        "--mt_consistency_weight",
+        type=float,
+        default=0.0,
+        help="Weight for differentiable curve-event consistency on all4.",
+    )
 
     parser.add_argument("--use_gpu", type=int, default=1)
     parser.add_argument("--gpu", type=int, default=0)
@@ -125,6 +131,7 @@ def make_setting(args) -> str:
         f"_df{args.d_ff}_p{args.patch_len}_s{args.stride}"
         f"_et{args.event_target_kind}_mt{args.mt_mode}"
         f"_aw{args.mt_aux_weight:g}_{args.mt_weighting}"
+        f"_cw{args.mt_consistency_weight:g}"
         f"_{args.des}_F{args.cv_fold}_seed{args.random_seed}"
     )
 

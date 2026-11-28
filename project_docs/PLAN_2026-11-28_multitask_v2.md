@@ -1,7 +1,8 @@
 # PR24/PR132 多任务辅助头 V2 方案
 
 > 日期：2026-11-28
-> 状态：V0 及 base/all4 双轨真实未来候选已完成；主配置未选择；V1–V5 尚未启动
+> 状态：V0、base/all4 双轨真实未来候选、V1-A 和 V2 内层筛选已完成；
+> 主配置未选择；V1-B/V3–V5 尚未启动
 > 依据：`EXPERIMENT_B26M-PR24-MULTITASK_2026-11-27.md`、
 > `EXPERIMENT_B26M-PR24-MULTITASK-FUTURE_2026-11-27.md`
 
@@ -130,6 +131,12 @@ final = template + gate * delta
 - 2/3 周期峰幅、峰时方向一致；
 - 五 seed 不能由单 seed 主导。
 
+执行结果（2026-11-28）：V1-A 零训练筛选完成。60 条 base/all4 曲线、
+3660 个模板/门控结果、80 个完整 width=24 候选中，0 个通过完整门槛。
+13m 有曲线和峰幅改善线索，但峰时 0/3 target 改善；raw 最差 target
+曲线退化超过 10%。因此不启动 V1-B 残差头训练。详见
+`EXPERIMENT_B26M-PR24-MULTITASK-V1A_2026-11-28.md`。
+
 ### V2：曲线—事件一致性
 
 只在事件落在当前预测窗口内时启用：
@@ -142,6 +149,11 @@ Tv_head ↔ differentiable_trough_time(curve)
 
 不允许用 soft-argmax 替代所有时间头；soft-argmax 只作一致性项。多峰/平顶
 使用宽峰区或分布标签，不能硬压到单点。
+
+执行结果（2026-11-28）：raw、seed2021、fold1–4 完成 consistency weight
+0.05/0.10 筛选。曲线 MAE 仅改善 0.05%–0.15%，峰幅和周期长度变差，
+0/2 通过，已停止扩五 seed。详见
+`EXPERIMENT_B26M-PR24-MULTITASK-V2-SCREEN_2026-11-28.md`。
 
 ### V3：损失与权重
 
@@ -245,3 +257,6 @@ PR132 是完整周期形状和周期长度头的自然落点。raw 与 13m 分�
 ```
 
 在线性辅助头没有补齐 13m 盲测前，不重新扩大 PR24 权重搜索。
+
+当前下一门：V1-A/V2 screen 均未通过，先决定是改进事件时间头，还是转向
+V3/V4 的独立假设；不得把本轮固定 gate 当作主配置。

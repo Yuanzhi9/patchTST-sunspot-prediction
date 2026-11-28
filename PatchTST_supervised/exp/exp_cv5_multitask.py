@@ -85,6 +85,41 @@ class Exp_CV5_MultiTask(Exp_CV5):
             ).mean()
         return torch.stack(losses).mean()
 
+    def _consistency_loss(self, curve, aux_pred, aux_true, aux_mask):
+        weight = float(getattr(self.args, "mt_consistency_weight", 0.0))
+        if weight <= 0 or self.args.mt_mode != "all4":
+            return curve.sum() * 0.0
+        values = curve[:, :, 0]
+        length = values.shape[1]
+        positions = torch.arange(length, device=values.device, dtype=values.dtype)
+        temperature = 0.5
+        losses = []
+        for column, sign in ((1, 1.0), (2, -1.0)):
+            months = aux_true[:, column] * 12.0
+            valid = aux_mask[:, column].bool() & months.ge(1.0) & months.le(float(length))
+            if not valid.any():
+                continue
+            probs = torch.softmax(sign * values[valid] / temperature, dim=1)
+            expected_index = torch.sum(probs * positions.unsqueeze(0), dim=1)
+            target_index = months[valid] - 1.0
+            losses.append(
+                F.smooth_l1_loss(
+                    expected_index / float(length - 1),
+                    target_index / float(length - 1),
+                    beta=0.1,
+                )
+            )
+            if column == 1:
+                soft_peak = torch.sum(probs * values[valid], dim=1)
+                losses.append(
+                    F.smooth_l1_loss(
+                        soft_peak,
+                        aux_true[valid, 0],
+                        beta=0.5,
+                    )
+                )
+        return torch.stack(losses).mean() if losses else curve.sum() * 0.0
+
     def vali(self, vali_data, vali_loader, criterion):
         total_loss = []
         self.model.eval()
@@ -129,6 +164,7 @@ class Exp_CV5_MultiTask(Exp_CV5):
                     "train_total_loss",
                     "train_curve_loss",
                     "train_aux_loss",
+                    "train_consistency_loss",
                     "inner_val_curve_loss",
                     "seconds",
                     "best_val_curve_loss",
@@ -143,7 +179,7 @@ class Exp_CV5_MultiTask(Exp_CV5):
         for epoch in range(self.args.train_epochs):
             self.model.train()
             epoch_time = time.time()
-            totals, curves, auxiliaries = [], [], []
+            totals, curves, auxiliaries, consistencies = [], [], [], []
             for batch_x, batch_y, _, _, event_y, event_mask in train_loader:
                 model_optim.zero_grad()
                 batch_x = batch_x.float().to(self.device)
@@ -159,7 +195,14 @@ class Exp_CV5_MultiTask(Exp_CV5):
                         targets = batch_y[:, -self.args.pred_len :, f_dim:]
                         curve_loss = criterion(outputs, targets)
                         aux_loss = self._aux_loss(aux_pred, event_y, event_mask)
-                        loss = curve_loss + self.args.mt_aux_weight * aux_loss
+                        consistency = self._consistency_loss(
+                            outputs, aux_pred, event_y, event_mask
+                        )
+                        loss = (
+                            curve_loss
+                            + self.args.mt_aux_weight * aux_loss
+                            + self.args.mt_consistency_weight * consistency
+                        )
                     amp_scaler.scale(loss).backward()
                     amp_scaler.step(model_optim)
                     amp_scaler.update()
@@ -170,13 +213,21 @@ class Exp_CV5_MultiTask(Exp_CV5):
                     targets = batch_y[:, -self.args.pred_len :, f_dim:]
                     curve_loss = criterion(outputs, targets)
                     aux_loss = self._aux_loss(aux_pred, event_y, event_mask)
-                    loss = curve_loss + self.args.mt_aux_weight * aux_loss
+                    consistency = self._consistency_loss(
+                        outputs, aux_pred, event_y, event_mask
+                    )
+                    loss = (
+                        curve_loss
+                        + self.args.mt_aux_weight * aux_loss
+                        + self.args.mt_consistency_weight * consistency
+                    )
                     loss.backward()
                     model_optim.step()
 
                 totals.append(float(loss.item()))
                 curves.append(float(curve_loss.item()))
                 auxiliaries.append(float(aux_loss.item()))
+                consistencies.append(float(consistency.item()))
                 if self.args.lradj == "TST":
                     adjust_learning_rate(
                         model_optim, scheduler, epoch + 1, self.args, printout=False
@@ -186,6 +237,7 @@ class Exp_CV5_MultiTask(Exp_CV5):
             train_total = float(np.mean(totals))
             train_curve = float(np.mean(curves))
             train_aux = float(np.mean(auxiliaries))
+            train_consistency = float(np.mean(consistencies))
             vali_curve = self.vali(vali_data, vali_loader, criterion)
             elapsed = time.time() - epoch_time
             early_stopping(
@@ -205,6 +257,7 @@ class Exp_CV5_MultiTask(Exp_CV5):
                         train_total,
                         train_curve,
                         train_aux,
+                        train_consistency,
                         vali_curve,
                         elapsed,
                         best,
@@ -213,7 +266,8 @@ class Exp_CV5_MultiTask(Exp_CV5):
             print(
                 f"Epoch: {epoch + 1}, Steps: {len(train_loader)} | "
                 f"Total: {train_total:.7f} Curve: {train_curve:.7f} "
-                f"Aux: {train_aux:.7f} ValCurve: {vali_curve:.7f} "
+                f"Aux: {train_aux:.7f} Consistency: {train_consistency:.7f} "
+                f"ValCurve: {vali_curve:.7f} "
                 f"Best: {best:.7f} | {elapsed:.3f}s"
             )
             if early_stopping.early_stop:
@@ -277,6 +331,7 @@ class Exp_CV5_MultiTask(Exp_CV5):
         meta["mt_mode"] = self.args.mt_mode
         meta["mt_aux_weight"] = self.args.mt_aux_weight
         meta["mt_weighting"] = self.args.mt_weighting
+        meta["mt_consistency_weight"] = self.args.mt_consistency_weight
         meta["event_target_kind"] = self.args.event_target_kind
         meta["aux_columns"] = [
             "next_peak_amplitude",

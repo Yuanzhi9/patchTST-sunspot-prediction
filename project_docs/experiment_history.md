@@ -37,6 +37,8 @@
 | **PR24-MULTITASK** | 11.27 | Stage 10 | PR24 曲线 + 峰幅/峰时/谷时辅助头，含单头、全量、权重和 chrono | CV5 五 seed；SC20/21/24 chrono 五 seed；V2 唯一 ID | CV5 26.988 / block 26.797 | — | — | 未稳定改善；峰时 3/3 改善，但曲线 2/3 和峰幅 2/3 恶化；不采纳 | `EXPERIMENT_B26M-PR24-MULTITASK_2026-11-27.md` | ✅ |
 | **PR24-MULTITASK-V0** | 11.28 | Stage 10 | 补齐周期长度头；raw/13m 独立 CV5 + target-cycle chrono | 四辅助输出；固定 w=0.1；seeds2019–2023；新 `target_SC21/22/24` 命名 | raw 26.789 / block 26.478；13m 16.309 / 17.612 | — | — | 曲线无稳定净增益；raw 峰时有弱信号；周期长度头未超训练折中位数 | `EXPERIMENT_B26M-PR24-MULTITASK-V0_2026-11-28.md` | ✅ |
 | **PR24-MTV0-FUTURE** | 11.28 | Stage 10 | base/all4 双轨全历史重训、真实未来预测与 SC24 图 | raw origin 2026-10；13m origin 2026-04；168 月；block24；五 seed | raw base/all4 峰 128.21/125.91；13m 146.07/135.22 | — | — | 主配置未选择；base/all4 并列保留；SC24 两种方法互有胜负 | `EXPERIMENT_B26M-PR24-MULTITASK-FUTURE-V0_2026-11-28.md` | ✅ |
+| **PR24-MTV1A** | 11.28 | Stage 10 | R1B/all4 事件模板 + 固定门控残差零训练筛选 | base/all4；raw/13m；SC21/22/24；五 seed；H12/24/36；gate0–1 | 3660 detail；80 完整候选；通过 0 | — | — | 峰幅可改善但峰时不稳定；停止 V1-B 训练 | `EXPERIMENT_B26M-PR24-MULTITASK-V1A_2026-11-28.md` | 无训练 |
+| **PR24-MTV2-SCREEN** | 11.28 | Stage 10 | 曲线—事件可微一致性内层筛选 | raw；seed2021；folds1–4；cw0.05/0.10 | Full 27.190/27.199；Block24 26.724/26.723 | — | — | 曲线微改善但峰幅/周期长度退化；不扩五 seed | `EXPERIMENT_B26M-PR24-MULTITASK-V2-SCREEN_2026-11-28.md` | ✅ |
 | **R1B-NEXT** | 11.24 | Stage 10 | 防泄漏审计 + W0 Ridge/RF 对称对照 | raw/13m；SC19–24；log/raw/ratio；seeds2019–2023 | raw 最低 38.72；13m 最低 34.45 | — | — | 审计待定性；不设主口径；平均改善与单周期崩坏并存 | `EXPERIMENT_B26M-R1B-NEXT_2026-11-24.md` | 无训练 |
 | **R1B-MULTI** | 11.23 | Stage 10 | 周期级峰幅 raw/13m 双轨扩周期 | 24 周期 LOOCV；目标 19–24 顺序扩测；W0/W1/W1-AA-control/W2-AA | raw W0-RF 44.70；13m 38.63 | — | — | W0 优于中位数；W1/aa 无稳定增量；RF 保留候选 | `EXPERIMENT_B26M-R1B-MULTICYCLE_2026-11-23.md` | 无训练 |
 | **DOUBLE-PEAK-AUDIT** | 11.23 | Stage 10 | 双峰标签稳定性审计 | 24 周期；raw/13/17/21m × prominence 3/5/10 | — | — | — | 9 stable double、1 single、14 ambiguous；禁止硬分类 | `EXPERIMENT_B26M-DOUBLE-PEAK-AUDIT_2026-11-23.md` | 无训练 |
@@ -1440,3 +1442,34 @@ SC24 图均按 raw/13m 分开输出 PNG/PDF。
 - `EXPERIMENT_B26M-PR24-MULTITASK-FUTURE-V0_2026-11-28.md`
 - `analysis/pr24_multitask_v0_future/`
 - `analysis/pr24_multitask_future_v0_candidates/`
+
+### PR24 V1-A 事件模板与门控残差筛选（2026-11-28）
+
+复用 base/all4 的 raw/13m 五 seed chrono 曲线，以 all4 预测峰/谷时间和
+R1B Ridge/RF 峰幅构造局部模板，再比较固定门控残差。共 60 条 profile、
+3660 个 detail 结果和 80 个完整 width=24 候选。
+
+通过完整门槛的候选为 0。13m 最好的 baseline-centred Ridge/g=0.75 平均
+曲线改善 2.83%，最差 target 仍恶化 4.25%，峰幅 3/3 改善但峰时 0/3；
+raw 最差 target 退化超过 10%。当前事件时间头不足以稳定控制模板，
+不启动 V1-B 残差头训练。
+
+本轮修正两处会污染比较的错误：严格迭代模板在事件峰偏离实际峰时产生
+170 个无灵敏度组合，已改用可审计的单步增量模板；候选汇总原先未强制
+五 seed 完整，导致 `g=1` 非零，已改为完整覆盖后才进入比较。
+
+证据：`EXPERIMENT_B26M-PR24-MULTITASK-V1A_2026-11-28.md`、
+`analysis/pr24_multitask_v1a_template_gate/`。
+
+### PR24 V2 曲线—事件一致性筛选（2026-11-28）
+
+在 all4 上增加可微曲线—峰谷事件一致性损失，筛选 raw、seed2021、fold1–4。
+consistency weight 0.05/0.10 的 Full MAE 为 `27.190/27.199`，Block24 为
+`26.724/26.723`；相对 V0 all4 只有 0.05%–0.15% 的微小改善。
+
+峰时和谷时误差约改善 0.01–0.02 月，但峰幅和周期长度变差，0/2 通过
+辅助指标不退化门。按预登记停止，不扩五 seed、不跑 chrono，不据此选择
+主配置。
+
+证据：`EXPERIMENT_B26M-PR24-MULTITASK-V2-SCREEN_2026-11-28.md`、
+`analysis/pr24_multitask_v2_screen/`。
