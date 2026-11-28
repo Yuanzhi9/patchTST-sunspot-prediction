@@ -134,6 +134,7 @@ def future_comparison() -> None:
         forecast = pd.read_csv(
             FUTURE / f"forecast_seed{seed}.csv", parse_dates=["date"]
         )
+        forecast = forecast.loc[forecast["mode"] == "clip0"].copy()
         combined = pd.concat(
             [
                 history.rename(columns={"ssn": "pred"}),

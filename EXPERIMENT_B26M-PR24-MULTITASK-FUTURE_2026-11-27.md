@@ -114,6 +114,19 @@ analysis/pr24_multitask_future_correction/mt_R1A_R1B_metadata.csv
   又改变峰时。因此 13m 轮廓和周期级峰幅之间仍有明显不一致；
 - 后续若取得真值，必须分别评价条件模型的峰幅、峰时、峰区形状和谷区。
 
+### 7.1 2026-11-28 旧 13m 轮廓 bug 修正
+
+景修质疑旧的 `analysis/smoothed_comparison/pr24_future_smoothed_profile.png`
+是否真正使用平滑轮廓。审计确认：
+
+- 旧脚本读取未来预测时没有先筛选 `mode == "clip0"`；
+- 同一日期同时存在 `raw` 和 `clip0` 两行，被一起送入 13 月滚动窗口；
+- 因此旧图的 13m 轮廓和峰谷摘要口径错误；
+- 新的 `old_pr24_smooth13_profile.csv` 和
+  `old_profiles_with_R1A_R1B.png` 在平滑前已经筛选 clip0，未受该 bug 影响。
+
+旧图已在 2026-11-28 用修正后的脚本重新生成。规则写入 SOP 坑 41。
+
 ## 8. 下一轮优先想法
 
 ### 8.1 两阶段：R1B 定峰幅，PatchTST 定归一化轮廓
