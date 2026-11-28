@@ -135,6 +135,8 @@ def future_comparison() -> None:
             FUTURE / f"forecast_seed{seed}.csv", parse_dates=["date"]
         )
         forecast = forecast.loc[forecast["mode"] == "clip0"].copy()
+        if not forecast["date"].is_unique:
+            raise ValueError(f"seed {seed}: clip0 forecast dates are not unique")
         combined = pd.concat(
             [
                 history.rename(columns={"ssn": "pred"}),
@@ -142,6 +144,8 @@ def future_comparison() -> None:
             ],
             ignore_index=True,
         ).sort_values("date")
+        if not combined["date"].is_unique:
+            raise ValueError(f"seed {seed}: history plus forecast dates are not unique")
         combined["smooth13"] = smooth(combined["pred"])
         seed_frames[seed] = combined.loc[combined["date"] > origin].copy()
 
@@ -150,6 +154,15 @@ def future_comparison() -> None:
     median = np.nanmedian(stack, axis=0)
     q10 = np.nanquantile(stack, 0.1, axis=0)
     q90 = np.nanquantile(stack, 0.9, axis=0)
+    profile = pd.DataFrame(
+        {
+            "date": dates,
+            "median": median,
+            "q10": q10,
+            "q90": q90,
+        }
+    )
+    profile.to_csv(OUT / "pr24_future_smoothed_profile.csv", index=False)
 
     extrema = pd.read_csv(FUTURE / "forecast_extrema_by_seed.csv")
     trough_month = extrema["cycle25_trough_date"].mode().iloc[0]
@@ -161,6 +174,8 @@ def future_comparison() -> None:
         "trough_value": float(extrema["cycle25_trough_smoothed"].median()),
         "peak_date": peak_month,
         "peak_value": float(extrema["cycle26_peak_smoothed"].median()),
+        "profile_min_date": dates.iloc[int(np.nanargmin(median))].strftime("%Y-%m"),
+        "profile_max_date": dates.iloc[int(np.nanargmax(median))].strftime("%Y-%m"),
         "seed_peak_range": [
             float(extrema["cycle26_peak_smoothed"].min()),
             float(extrema["cycle26_peak_smoothed"].max()),

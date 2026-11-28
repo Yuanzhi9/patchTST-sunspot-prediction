@@ -126,6 +126,8 @@ analysis/pr24_multitask_future_correction/mt_R1A_R1B_metadata.csv
   `old_profiles_with_R1A_R1B.png` 在平滑前已经筛选 clip0，未受该 bug 影响。
 
 旧图已在 2026-11-28 用修正后的脚本重新生成。规则写入 SOP 坑 41。
+修正后的逐月轮廓保存在
+`analysis/smoothed_comparison/pr24_future_smoothed_profile.csv`。
 
 ## 8. 下一轮优先想法
 
