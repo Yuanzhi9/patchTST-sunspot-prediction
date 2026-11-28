@@ -40,6 +40,12 @@
 | **PR24-MTV1A** | 11.28 | Stage 10 | R1B/all4 事件模板 + 固定门控残差零训练筛选 | base/all4；raw/13m；SC21/22/24；五 seed；H12/24/36；gate0–1 | 3660 detail；80 完整候选；通过 0 | — | — | 峰幅可改善但峰时不稳定；停止 V1-B 训练 | `EXPERIMENT_B26M-PR24-MULTITASK-V1A_2026-11-28.md` | 无训练 |
 | **PR24-MTV2-SCREEN** | 11.28 | Stage 10 | 曲线—事件可微一致性内层筛选 | raw；seed2021；folds1–4；cw0.05/0.10 | Full 27.190/27.199；Block24 26.724/26.723 | — | — | 曲线微改善但峰幅/周期长度退化；不扩五 seed | `EXPERIMENT_B26M-PR24-MULTITASK-V2-SCREEN_2026-11-28.md` | ✅ |
 | **PR24-MTV3-TOPO** | 11.28 | Stage 10 | 辅助头 linear→MLP128/256 拓扑筛选 | raw；seed2021；fold1–4；13m MLP256 同门确认 | MLP256 raw Full/Block +0.57/+0.02%；峰时-3.77%、谷时-12.61% | — | — | raw 通过、13m 周期长度恶化10.91%；不跨轨扩五 seed | `EXPERIMENT_B26M-PR24-MULTITASK-V3-TOPOLOGY_2026-11-28.md` | ✅ |
+| **PR24-MTV3-FULL** | 11.28 | Stage 10 | MLP256 五 seed + chrono exploratory expansion | raw/13m；seeds2019–2023；CV5 50 + chrono 30 | CV5 raw 27.003 / block 26.849；13m 16.413 / 17.669 | — | — | CV5 变差；chrono 混合；13m SC24 recursive +7.52%；主配置未选 | `EXPERIMENT_B26M-PR24-MULTITASK-V3-FULL_2026-11-28.md` | ✅ |
+| **PR24-MTV1B** | 11.28 | Stage 10 | 学习型残差门控 LOCO | V1-A 模板；RandomForest gate；240 detail / 48 groups | 27/48 groups 改善；oracle 43/48 | — | — | raw SC21 改善最明显；不是端到端残差头 | `EXPERIMENT_B26M-PR24-MULTITASK-V1B_2026-11-28.md` | 无 PatchTST 训练 |
+| **PR24-MTV2-FULL** | 11.28 | Stage 10 | consistency w=0.05 双轨五 seed + chrono | raw/13m；CV5 50 + chrono 30 | raw 26.864 / block 26.604；13m 16.325 / 17.641 | — | — | 无稳定改善；仅 raw SC21 一致 | `EXPERIMENT_B26M-PR24-MULTITASK-V2-FULL_2026-11-28.md` | ✅ |
+| **PR24-MTV4** | 11.28 | Stage 10 | PR132 base/all4 双轨五 seed + chrono | pred_len132；CV5 100 + chrono 60 | raw base/all4 44.064/45.584；13m 44.512/46.111 | — | — | all4 无稳定胜出；chrono 混合 | `EXPERIMENT_B26M-PR24-MULTITASK-V4_2026-11-28.md` | ✅ |
+| **PR24-MTV5** | 11.28 | Stage 10 | 选择性部署门 | V1-A；双峰/R1B支持/事件对齐/模板误差 | enabled rate 15.83%；仅 SC21 启用 | — | — | SC22/24 stable-double 全部回退 baseline；收益有限 | `EXPERIMENT_B26M-PR24-MULTITASK-V5-SELECTIVE_2026-11-28.md` | 无训练 |
+| **PR24-MTV3-GRAD** | 11.28 | Stage 10 | PCGrad 与 GradNorm-style 代理筛选 | raw；seed2021；fold1–4；all4+四辅助任务 | PCGrad Full/Block -0.24/-0.90%；GradNorm proxy +2.50/+0.27% | — | — | 两者周期长度均过界；不扩五 seed | `EXPERIMENT_B26M-PR24-MULTITASK-V3-GRAD_2026-11-28.md` | ✅ |
 | **R1B-NEXT** | 11.24 | Stage 10 | 防泄漏审计 + W0 Ridge/RF 对称对照 | raw/13m；SC19–24；log/raw/ratio；seeds2019–2023 | raw 最低 38.72；13m 最低 34.45 | — | — | 审计待定性；不设主口径；平均改善与单周期崩坏并存 | `EXPERIMENT_B26M-R1B-NEXT_2026-11-24.md` | 无训练 |
 | **R1B-MULTI** | 11.23 | Stage 10 | 周期级峰幅 raw/13m 双轨扩周期 | 24 周期 LOOCV；目标 19–24 顺序扩测；W0/W1/W1-AA-control/W2-AA | raw W0-RF 44.70；13m 38.63 | — | — | W0 优于中位数；W1/aa 无稳定增量；RF 保留候选 | `EXPERIMENT_B26M-R1B-MULTICYCLE_2026-11-23.md` | 无训练 |
 | **DOUBLE-PEAK-AUDIT** | 11.23 | Stage 10 | 双峰标签稳定性审计 | 24 周期；raw/13/17/21m × prominence 3/5/10 | — | — | — | 9 stable double、1 single、14 ambiguous；禁止硬分类 | `EXPERIMENT_B26M-DOUBLE-PEAK-AUDIT_2026-11-23.md` | 无训练 |
@@ -1489,3 +1495,62 @@ MLP256 的 Full/Block24 变化为 `+0.57%/+0.02%`，峰时/谷时 MAE
 
 证据：`EXPERIMENT_B26M-PR24-MULTITASK-V3-TOPOLOGY_2026-11-28.md`、
 `analysis/pr24_multitask_v3_topology/`。
+
+#### MLP-256 全量探索性扩展
+
+景修要求不修改原门槛，但把 MLP-256 作为 exploratory candidate 跑满五 seed
+和 chrono。CV5 相对 V0 linear all4：raw Full/Block24 为
+`27.003/26.849`，恶化 `0.80%/1.40%`；13m 为 `16.413/17.669`，
+恶化 `0.63%/0.32%`。raw 和 13m 均只有 1/5、2/5 seed 改善。
+
+chrono 为混合结果：raw SC22 recursive 改善 10.53%，13m SC21/22 recursive
+改善 4.31%/7.87%，但 13m SC24 recursive 恶化 7.52%，update 与 recursive
+方向不一致。原预登记门槛结论保持“不通过”，不选主配置。
+
+证据：`EXPERIMENT_B26M-PR24-MULTITASK-V3-FULL_2026-11-28.md`、
+`analysis/pr24_multitask_v3_full/`。
+
+### PR24 V1-B 学习型残差门控（2026-11-28）
+
+V1-B 用 leave-one-target-cycle-out RandomForest 学习 V1-A 残差门控。
+240 条逐 seed 结果、48 个组中 27 组优于 baseline，oracle gate 可改善
+43 组。raw SC21 的 Ridge/baseline 组改善 18.84%，13m SC22 改善 15.02%。
+该结果仍是 post-hoc，且依赖 R1B forecast-origin 待审问题；不选主配置。
+
+首次汇总因 `groupby` 后直接 `assign` 失败，已修正并完整重跑。
+证据：`EXPERIMENT_B26M-PR24-MULTITASK-V1B_2026-11-28.md`。
+
+### PR24 V2 一致性全量（2026-11-28）
+
+consistency weight 0.05 扩到 raw/13m 五 seed 与 chrono。CV5 raw 为
+`26.864/26.604`，13m 为 `16.325/17.641`，每轨只有 1/5 Full 和 2/5
+Block24 seed 改善。chrono 仅 raw SC21 的 update/recursive 同时略好，
+13m SC22 recursive 恶化 8.42%。不扩展固定权重搜索。
+
+证据：`EXPERIMENT_B26M-PR24-MULTITASK-V2-FULL_2026-11-28.md`。
+
+### PR24 V4 PR132 全量（2026-11-28）
+
+PR132 base/all4 完成 100 个 CV5 run 和 60 个 chrono run。all4 的 Full
+与 direct-cycle 在 raw/13m 均差于 base；十组 track-seed 配对中只有 2 组
+两项指标同时改善。chrono 混合：13m SC24 改善 19.85%，raw SC24 恶化
+11.43%。主配置未选择。
+
+证据：`EXPERIMENT_B26M-PR24-MULTITASK-V4_2026-11-28.md`。
+
+### PR24 V5 选择性部署（2026-11-28）
+
+选择性门使用双峰稳定性、事件峰位、R1B 训练支持和模板峰误差。120 条结果中
+启用率 15.83%，只有 SC21 会启用；SC22/SC24 因 stable double 全部回退。
+代表性改善 raw SC21 all4 Ridge 为 1.55%，13m SC21 base Ridge 为 0.99%。
+首次运行因浮点字符串直接 `int()` 失败，修正后完整重跑。
+
+证据：`EXPERIMENT_B26M-PR24-MULTITASK-V5-SELECTIVE_2026-11-28.md`。
+
+### V3 PCGrad / GradNorm-style 筛选（2026-11-28）
+
+PCGrad 在 raw seed2021/fold1–4 的 Full/Block24 改善
+`0.24%/0.90%`，峰时、谷时、峰幅均改善，但周期长度恶化 8.62%。
+GradNorm-style proxy 的曲线和周期长度均未过门。两者均不扩五 seed。
+
+证据：`EXPERIMENT_B26M-PR24-MULTITASK-V3-GRAD_2026-11-28.md`。

@@ -113,6 +113,12 @@ def parse_args():
         default=0,
         help="Hidden width for auxiliary MLP heads; 0 uses the legacy linear head.",
     )
+    parser.add_argument(
+        "--mt_grad_mode",
+        choices=["none", "pcgrad", "gradnorm_proxy"],
+        default="none",
+        help="Gradient balancing mode for auxiliary tasks.",
+    )
 
     parser.add_argument("--use_gpu", type=int, default=1)
     parser.add_argument("--gpu", type=int, default=0)
@@ -139,6 +145,7 @@ def make_setting(args) -> str:
         f"_aw{args.mt_aux_weight:g}_{args.mt_weighting}"
         f"_cw{args.mt_consistency_weight:g}"
         f"_mh{args.mt_head_hidden}"
+        f"_gm{args.mt_grad_mode}"
         f"_{args.des}_F{args.cv_fold}_seed{args.random_seed}"
     )
 

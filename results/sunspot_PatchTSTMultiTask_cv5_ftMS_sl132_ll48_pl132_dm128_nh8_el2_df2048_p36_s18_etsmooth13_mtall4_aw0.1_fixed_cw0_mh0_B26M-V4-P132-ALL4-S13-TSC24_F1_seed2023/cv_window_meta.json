@@ -1,0 +1,118 @@
+{
+  "fold": 1,
+  "flag": "test",
+  "seq_len": 132,
+  "label_len": 48,
+  "pred_len": 132,
+  "n_windows": 1,
+  "window_origins": [
+    2982
+  ],
+  "window_target_starts": [
+    3114
+  ],
+  "window_target_ends": [
+    3245
+  ],
+  "target_dates": [
+    {
+      "start": "2009-01",
+      "end": "2019-12"
+    }
+  ],
+  "scaler_mean": [
+    -0.0012515260924107756,
+    0.00033534540576789424,
+    83.12022132796781
+  ],
+  "scaler_scale": [
+    0.7071056736319119,
+    0.7071067016677602,
+    63.788975935685905
+  ],
+  "feature_columns": [
+    "month_sin",
+    "month_cos",
+    "ssn"
+  ],
+  "target_transform": "",
+  "fold_spec": {
+    "fold": 1,
+    "outer_val": {
+      "block_id": 1,
+      "start": 3114,
+      "end": 3245,
+      "n_months": 132,
+      "start_date": "2009-01",
+      "end_date": "2019-12"
+    },
+    "train_blocks": [
+      {
+        "block_id": 1,
+        "start": 0,
+        "end": 3113,
+        "n_months": 3114,
+        "start_date": "1749-07",
+        "end_date": "2008-12",
+        "inner_train": {
+          "start": 0,
+          "end": 2981,
+          "n_months": 2982,
+          "start_date": "1749-07",
+          "end_date": "1997-12"
+        },
+        "inner_val": {
+          "start": 2982,
+          "end": 3113,
+          "n_months": 132,
+          "start_date": "1998-01",
+          "end_date": "2008-12"
+        }
+      }
+    ]
+  },
+  "window_sampling": {
+    "mode": "all",
+    "limit": 0,
+    "original_n_windows": 1
+  },
+  "event_labels_path": "analysis/pr24_multitask_extrema/v4_labels/smooth13_target_SC24/event_labels_all_windows.csv",
+  "event_target_kind": "smooth13",
+  "event_columns": [
+    "next_peak_raw",
+    "months_to_next_peak",
+    "months_to_next_trough",
+    "cycle_length"
+  ],
+  "event_target_units": [
+    "target standard deviations",
+    "years",
+    "years",
+    "years"
+  ],
+  "n_train_windows": 2719,
+  "train_window_sampling": {
+    "mode": "all",
+    "limit": 0,
+    "original_n_windows": 2719
+  },
+  "setting": "sunspot_PatchTSTMultiTask_cv5_ftMS_sl132_ll48_pl132_dm128_nh8_el2_df2048_p36_s18_etsmooth13_mtall4_aw0.1_fixed_cw0_mh0_B26M-V4-P132-ALL4-S13-TSC24_F1_seed2023",
+  "outer_evaluation_count": 1,
+  "mt_mode": "all4",
+  "mt_aux_weight": 0.1,
+  "mt_weighting": "fixed",
+  "mt_consistency_weight": 0.0,
+  "mt_head_hidden": 0,
+  "aux_columns": [
+    "next_peak_amplitude",
+    "months_to_next_peak",
+    "months_to_next_trough",
+    "cycle_length"
+  ],
+  "aux_units": [
+    "target standard deviations",
+    "years",
+    "years",
+    "years"
+  ]
+}

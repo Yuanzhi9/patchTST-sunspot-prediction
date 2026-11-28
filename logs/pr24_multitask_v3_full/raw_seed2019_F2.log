@@ -1,0 +1,159 @@
+Args in PR24 multitask experiment:
+Namespace(is_training=1, model_id='sunspot', model='PatchTSTMultiTask', root_path='./PatchTST_supervised/dataset/', data_path='sunspot_with_cycle_monthly_2026-10.csv', event_labels='analysis/pr24_multitask_extrema/v0_labels/raw_cv5/event_labels_all_windows.csv', event_target_kind='raw', features='MS', target='ssn', freq='m', target_transform='', cv_file='configs/cv5_folds_2026-10.json', cv_fold=2, seq_len=132, label_len=48, pred_len=24, enc_in=3, dec_in=5, c_out=1, d_model=128, n_heads=8, e_layers=2, d_layers=1, d_ff=2048, moving_avg=25, factor=1, distil=True, dropout=0.2, fc_dropout=0.2, head_dropout=0.0, patch_len=36, stride=18, padding_patch='end', revin=1, affine=0, subtract_last=0, decomposition=0, kernel_size=25, individual=0, embed_type=0, embed='timeF', activation='gelu', output_attention=False, do_predict=False, num_workers=0, itr=1, train_epochs=50, batch_size=32, train_window_limit=0, patience=100, learning_rate=0.0003, loss='mse', wmse_alpha=1.0, lradj='type3', pct_start=0.3, use_amp=False, random_seed=2019, des='B26M-V3-MLP256-RAW', checkpoints='./checkpoints/', results_root='./results', config_root='./configs', mt_mode='all4', mt_aux_weight=0.1, mt_weighting='fixed', mt_consistency_weight=0.0, mt_head_hidden=256, use_gpu=True, gpu=0, use_multi_gpu=False, devices='0')
+config: ./configs/B26M-V3-MLP256-RAW_mtall4_F2_seed2019_20261128_150616.json
+setting: sunspot_PatchTSTMultiTask_cv5_ftMS_sl132_ll48_pl24_dm128_nh8_el2_df2048_p36_s18_etraw_mtall4_aw0.1_fixed_cw0_mh256_B26M-V3-MLP256-RAW_F2_seed2019
+Use GPU: cuda:0
+start multitask training: fold=2 mode=all4 train_windows=1519 inner_val_windows=436
+Validation loss decreased (inf --> 0.715921).  Saving model ...
+Epoch: 1, Steps: 47 | Total: 1.5292225 Curve: 0.9462101 Aux: 5.8301236 Consistency: 0.0000000 ValCurve: 0.7159213 Best: 0.7159213 | 1.414s
+Updating learning rate to 0.0003
+Validation loss decreased (0.715921 --> 0.388613).  Saving model ...
+Epoch: 2, Steps: 47 | Total: 1.0707967 Curve: 0.5090791 Aux: 5.6171762 Consistency: 0.0000000 ValCurve: 0.3886133 Best: 0.3886133 | 0.718s
+Updating learning rate to 0.0003
+Validation loss decreased (0.388613 --> 0.357638).  Saving model ...
+Epoch: 3, Steps: 47 | Total: 0.6817372 Curve: 0.3306078 Aux: 3.5112941 Consistency: 0.0000000 ValCurve: 0.3576377 Best: 0.3576377 | 0.721s
+Updating learning rate to 0.0003
+Validation loss decreased (0.357638 --> 0.313112).  Saving model ...
+Epoch: 4, Steps: 47 | Total: 0.4837136 Curve: 0.3062870 Aux: 1.7742658 Consistency: 0.0000000 ValCurve: 0.3131117 Best: 0.3131117 | 0.791s
+Updating learning rate to 0.00027
+Validation loss decreased (0.313112 --> 0.277694).  Saving model ...
+Epoch: 5, Steps: 47 | Total: 0.4642322 Curve: 0.2959152 Aux: 1.6831705 Consistency: 0.0000000 ValCurve: 0.2776942 Best: 0.2776942 | 0.790s
+Updating learning rate to 0.000243
+EarlyStopping counter: 1 out of 100
+Epoch: 6, Steps: 47 | Total: 0.4522280 Curve: 0.2866192 Aux: 1.6560874 Consistency: 0.0000000 ValCurve: 0.3192411 Best: 0.2776942 | 0.734s
+Updating learning rate to 0.0002187
+EarlyStopping counter: 2 out of 100
+Epoch: 7, Steps: 47 | Total: 0.4447587 Curve: 0.2803189 Aux: 1.6443979 Consistency: 0.0000000 ValCurve: 0.2992838 Best: 0.2776942 | 0.721s
+Updating learning rate to 0.00019683
+Validation loss decreased (0.277694 --> 0.273064).  Saving model ...
+Epoch: 8, Steps: 47 | Total: 0.4366896 Curve: 0.2740631 Aux: 1.6262652 Consistency: 0.0000000 ValCurve: 0.2730645 Best: 0.2730645 | 0.800s
+Updating learning rate to 0.000177147
+Validation loss decreased (0.273064 --> 0.262819).  Saving model ...
+Epoch: 9, Steps: 47 | Total: 0.4307759 Curve: 0.2689443 Aux: 1.6183158 Consistency: 0.0000000 ValCurve: 0.2628188 Best: 0.2628188 | 0.783s
+Updating learning rate to 0.0001594323
+EarlyStopping counter: 1 out of 100
+Epoch: 10, Steps: 47 | Total: 0.4247540 Curve: 0.2646283 Aux: 1.6012572 Consistency: 0.0000000 ValCurve: 0.3065039 Best: 0.2628188 | 0.754s
+Updating learning rate to 0.00014348907
+Validation loss decreased (0.262819 --> 0.246411).  Saving model ...
+Epoch: 11, Steps: 47 | Total: 0.4196071 Curve: 0.2603970 Aux: 1.5921010 Consistency: 0.0000000 ValCurve: 0.2464111 Best: 0.2464111 | 0.732s
+Updating learning rate to 0.00012914016300000003
+EarlyStopping counter: 1 out of 100
+Epoch: 12, Steps: 47 | Total: 0.4124803 Curve: 0.2550228 Aux: 1.5745748 Consistency: 0.0000000 ValCurve: 0.2523718 Best: 0.2464111 | 0.777s
+Updating learning rate to 0.00011622614670000002
+EarlyStopping counter: 2 out of 100
+Epoch: 13, Steps: 47 | Total: 0.4089150 Curve: 0.2520619 Aux: 1.5685306 Consistency: 0.0000000 ValCurve: 0.2521377 Best: 0.2464111 | 0.802s
+Updating learning rate to 0.00010460353203000003
+EarlyStopping counter: 3 out of 100
+Epoch: 14, Steps: 47 | Total: 0.4100334 Curve: 0.2536208 Aux: 1.5641255 Consistency: 0.0000000 ValCurve: 0.2981584 Best: 0.2464111 | 0.691s
+Updating learning rate to 9.414317882700001e-05
+EarlyStopping counter: 4 out of 100
+Epoch: 15, Steps: 47 | Total: 0.4057711 Curve: 0.2501946 Aux: 1.5557648 Consistency: 0.0000000 ValCurve: 0.2690158 Best: 0.2464111 | 0.747s
+Updating learning rate to 8.472886094430003e-05
+Validation loss decreased (0.246411 --> 0.237357).  Saving model ...
+Epoch: 16, Steps: 47 | Total: 0.4028062 Curve: 0.2465123 Aux: 1.5629391 Consistency: 0.0000000 ValCurve: 0.2373567 Best: 0.2373567 | 0.782s
+Updating learning rate to 7.625597484987001e-05
+EarlyStopping counter: 1 out of 100
+Epoch: 17, Steps: 47 | Total: 0.3996571 Curve: 0.2453892 Aux: 1.5426790 Consistency: 0.0000000 ValCurve: 0.2435759 Best: 0.2373567 | 0.788s
+Updating learning rate to 6.863037736488302e-05
+Validation loss decreased (0.237357 --> 0.227833).  Saving model ...
+Epoch: 18, Steps: 47 | Total: 0.3953383 Curve: 0.2403645 Aux: 1.5497381 Consistency: 0.0000000 ValCurve: 0.2278330 Best: 0.2278330 | 0.687s
+Updating learning rate to 6.176733962839471e-05
+Validation loss decreased (0.227833 --> 0.210046).  Saving model ...
+Epoch: 19, Steps: 47 | Total: 0.3934128 Curve: 0.2397735 Aux: 1.5363933 Consistency: 0.0000000 ValCurve: 0.2100458 Best: 0.2100458 | 0.729s
+Updating learning rate to 5.559060566555524e-05
+EarlyStopping counter: 1 out of 100
+Epoch: 20, Steps: 47 | Total: 0.3882782 Curve: 0.2346896 Aux: 1.5358863 Consistency: 0.0000000 ValCurve: 0.2562423 Best: 0.2100458 | 0.687s
+Updating learning rate to 5.003154509899973e-05
+EarlyStopping counter: 2 out of 100
+Epoch: 21, Steps: 47 | Total: 0.3894399 Curve: 0.2364732 Aux: 1.5296671 Consistency: 0.0000000 ValCurve: 0.2274618 Best: 0.2100458 | 0.800s
+Updating learning rate to 4.502839058909975e-05
+EarlyStopping counter: 3 out of 100
+Epoch: 22, Steps: 47 | Total: 0.3868368 Curve: 0.2334700 Aux: 1.5336673 Consistency: 0.0000000 ValCurve: 0.2410589 Best: 0.2100458 | 0.679s
+Updating learning rate to 4.052555153018978e-05
+EarlyStopping counter: 4 out of 100
+Epoch: 23, Steps: 47 | Total: 0.3782724 Curve: 0.2260028 Aux: 1.5226965 Consistency: 0.0000000 ValCurve: 0.2328839 Best: 0.2100458 | 0.702s
+Updating learning rate to 3.64729963771708e-05
+EarlyStopping counter: 5 out of 100
+Epoch: 24, Steps: 47 | Total: 0.3788330 Curve: 0.2270189 Aux: 1.5181411 Consistency: 0.0000000 ValCurve: 0.2236753 Best: 0.2100458 | 0.773s
+Updating learning rate to 3.282569673945372e-05
+EarlyStopping counter: 6 out of 100
+Epoch: 25, Steps: 47 | Total: 0.3818005 Curve: 0.2291846 Aux: 1.5261584 Consistency: 0.0000000 ValCurve: 0.2369076 Best: 0.2100458 | 0.694s
+Updating learning rate to 2.954312706550835e-05
+EarlyStopping counter: 7 out of 100
+Epoch: 26, Steps: 47 | Total: 0.3753777 Curve: 0.2238883 Aux: 1.5148933 Consistency: 0.0000000 ValCurve: 0.2231001 Best: 0.2100458 | 0.727s
+Updating learning rate to 2.6588814358957517e-05
+EarlyStopping counter: 8 out of 100
+Epoch: 27, Steps: 47 | Total: 0.3764081 Curve: 0.2256006 Aux: 1.5080749 Consistency: 0.0000000 ValCurve: 0.2154286 Best: 0.2100458 | 0.744s
+Updating learning rate to 2.3929932923061764e-05
+EarlyStopping counter: 9 out of 100
+Epoch: 28, Steps: 47 | Total: 0.3712090 Curve: 0.2210129 Aux: 1.5019614 Consistency: 0.0000000 ValCurve: 0.2171402 Best: 0.2100458 | 0.772s
+Updating learning rate to 2.1536939630755587e-05
+EarlyStopping counter: 10 out of 100
+Epoch: 29, Steps: 47 | Total: 0.3705295 Curve: 0.2198492 Aux: 1.5068027 Consistency: 0.0000000 ValCurve: 0.2211121 Best: 0.2100458 | 0.798s
+Updating learning rate to 1.938324566768003e-05
+EarlyStopping counter: 11 out of 100
+Epoch: 30, Steps: 47 | Total: 0.3703182 Curve: 0.2199087 Aux: 1.5040953 Consistency: 0.0000000 ValCurve: 0.2261627 Best: 0.2100458 | 0.792s
+Updating learning rate to 1.7444921100912026e-05
+EarlyStopping counter: 12 out of 100
+Epoch: 31, Steps: 47 | Total: 0.3733361 Curve: 0.2234882 Aux: 1.4984788 Consistency: 0.0000000 ValCurve: 0.2273586 Best: 0.2100458 | 0.719s
+Updating learning rate to 1.5700428990820825e-05
+EarlyStopping counter: 13 out of 100
+Epoch: 32, Steps: 47 | Total: 0.3708272 Curve: 0.2210221 Aux: 1.4980506 Consistency: 0.0000000 ValCurve: 0.2177053 Best: 0.2100458 | 0.781s
+Updating learning rate to 1.4130386091738745e-05
+EarlyStopping counter: 14 out of 100
+Epoch: 33, Steps: 47 | Total: 0.3708522 Curve: 0.2207844 Aux: 1.5006780 Consistency: 0.0000000 ValCurve: 0.2274196 Best: 0.2100458 | 0.784s
+Updating learning rate to 1.271734748256487e-05
+EarlyStopping counter: 15 out of 100
+Epoch: 34, Steps: 47 | Total: 0.3689417 Curve: 0.2195069 Aux: 1.4943478 Consistency: 0.0000000 ValCurve: 0.2201531 Best: 0.2100458 | 0.804s
+Updating learning rate to 1.1445612734308383e-05
+EarlyStopping counter: 16 out of 100
+Epoch: 35, Steps: 47 | Total: 0.3716583 Curve: 0.2208417 Aux: 1.5081660 Consistency: 0.0000000 ValCurve: 0.2149116 Best: 0.2100458 | 0.780s
+Updating learning rate to 1.0301051460877545e-05
+EarlyStopping counter: 17 out of 100
+Epoch: 36, Steps: 47 | Total: 0.3659464 Curve: 0.2168340 Aux: 1.4911236 Consistency: 0.0000000 ValCurve: 0.2321415 Best: 0.2100458 | 0.784s
+Updating learning rate to 9.27094631478979e-06
+EarlyStopping counter: 18 out of 100
+Epoch: 37, Steps: 47 | Total: 0.3666112 Curve: 0.2173273 Aux: 1.4928391 Consistency: 0.0000000 ValCurve: 0.2176255 Best: 0.2100458 | 0.819s
+Updating learning rate to 8.343851683310812e-06
+EarlyStopping counter: 19 out of 100
+Epoch: 38, Steps: 47 | Total: 0.3685342 Curve: 0.2192020 Aux: 1.4933222 Consistency: 0.0000000 ValCurve: 0.2241305 Best: 0.2100458 | 0.787s
+Updating learning rate to 7.50946651497973e-06
+EarlyStopping counter: 20 out of 100
+Epoch: 39, Steps: 47 | Total: 0.3656345 Curve: 0.2158644 Aux: 1.4977004 Consistency: 0.0000000 ValCurve: 0.2187188 Best: 0.2100458 | 0.773s
+Updating learning rate to 6.758519863481758e-06
+EarlyStopping counter: 21 out of 100
+Epoch: 40, Steps: 47 | Total: 0.3653421 Curve: 0.2160579 Aux: 1.4928413 Consistency: 0.0000000 ValCurve: 0.2236843 Best: 0.2100458 | 0.692s
+Updating learning rate to 6.082667877133582e-06
+EarlyStopping counter: 22 out of 100
+Epoch: 41, Steps: 47 | Total: 0.3642468 Curve: 0.2145396 Aux: 1.4970720 Consistency: 0.0000000 ValCurve: 0.2201205 Best: 0.2100458 | 0.679s
+Updating learning rate to 5.4744010894202246e-06
+EarlyStopping counter: 23 out of 100
+Epoch: 42, Steps: 47 | Total: 0.3677164 Curve: 0.2188592 Aux: 1.4885718 Consistency: 0.0000000 ValCurve: 0.2225991 Best: 0.2100458 | 0.730s
+Updating learning rate to 4.926960980478202e-06
+EarlyStopping counter: 24 out of 100
+Epoch: 43, Steps: 47 | Total: 0.3645982 Curve: 0.2144895 Aux: 1.5010867 Consistency: 0.0000000 ValCurve: 0.2173701 Best: 0.2100458 | 0.789s
+Updating learning rate to 4.434264882430382e-06
+EarlyStopping counter: 25 out of 100
+Epoch: 44, Steps: 47 | Total: 0.3632055 Curve: 0.2140931 Aux: 1.4911239 Consistency: 0.0000000 ValCurve: 0.2196681 Best: 0.2100458 | 0.728s
+Updating learning rate to 3.9908383941873435e-06
+EarlyStopping counter: 26 out of 100
+Epoch: 45, Steps: 47 | Total: 0.3648911 Curve: 0.2144339 Aux: 1.5045721 Consistency: 0.0000000 ValCurve: 0.2173438 Best: 0.2100458 | 0.706s
+Updating learning rate to 3.5917545547686093e-06
+EarlyStopping counter: 27 out of 100
+Epoch: 46, Steps: 47 | Total: 0.3650454 Curve: 0.2163748 Aux: 1.4867064 Consistency: 0.0000000 ValCurve: 0.2179306 Best: 0.2100458 | 0.673s
+Updating learning rate to 3.2325790992917485e-06
+EarlyStopping counter: 28 out of 100
+Epoch: 47, Steps: 47 | Total: 0.3684106 Curve: 0.2202300 Aux: 1.4818062 Consistency: 0.0000000 ValCurve: 0.2213704 Best: 0.2100458 | 0.673s
+Updating learning rate to 2.9093211893625737e-06
+EarlyStopping counter: 29 out of 100
+Epoch: 48, Steps: 47 | Total: 0.3668940 Curve: 0.2175258 Aux: 1.4936822 Consistency: 0.0000000 ValCurve: 0.2204562 Best: 0.2100458 | 0.668s
+Updating learning rate to 2.6183890704263165e-06
+EarlyStopping counter: 30 out of 100
+Epoch: 49, Steps: 47 | Total: 0.3634553 Curve: 0.2151712 Aux: 1.4828409 Consistency: 0.0000000 ValCurve: 0.2209029 Best: 0.2100458 | 0.709s
+Updating learning rate to 2.356550163383685e-06
+EarlyStopping counter: 31 out of 100
+Epoch: 50, Steps: 47 | Total: 0.3650344 Curve: 0.2161195 Aux: 1.4891491 Consistency: 0.0000000 ValCurve: 0.2183544 Best: 0.2100458 | 0.679s
+Updating learning rate to 2.1208951470453164e-06
+>>>>>>>testing outer fold 2: sunspot_PatchTSTMultiTask_cv5_ftMS_sl132_ll48_pl24_dm128_nh8_el2_df2048_p36_s18_etraw_mtall4_aw0.1_fixed_cw0_mh256_B26M-V3-MLP256-RAW_F2_seed2019<<<<<<<
+[AI 2026-10-10] checkpoint 含非张量对象（UnpicklingError），按项目自身产物处理，使用 weights_only=False 加载：full_checkpoint.pth
+saved outer fold: pred=(644, 24, 1) true=(644, 24, 1) target=./results/sunspot_PatchTSTMultiTask_cv5_ftMS_sl132_ll48_pl24_dm128_nh8_el2_df2048_p36_s18_etraw_mtall4_aw0.1_fixed_cw0_mh256_B26M-V3-MLP256-RAW_F2_seed2019

@@ -36,8 +36,19 @@ def main() -> None:
     )
     for label, weight in WEIGHTS.items():
         des = f"B26M-V2-CW{label}-RAW"
-        result_dirs = sorted((ROOT / "results").glob(f"*_{des}_F*_seed{SEED}"))
-        configs = sorted((ROOT / "configs").glob(f"{des}_mtall4_F*_seed{SEED}_*.json"))
+        result_dirs = []
+        configs = []
+        for fold in FOLDS:
+            result_dirs.extend(
+                sorted((ROOT / "results").glob(f"*_{des}_F{fold}_seed{SEED}"))
+            )
+            configs.extend(
+                sorted(
+                    (ROOT / "configs").glob(
+                        f"{des}_mtall4_F{fold}_seed{SEED}_*.json"
+                    )
+                )
+            )
         if len(result_dirs) != 4 or len(configs) != 4:
             errors.append(f"{des}: results={len(result_dirs)} configs={len(configs)}")
             continue

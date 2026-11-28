@@ -160,8 +160,8 @@ def summarize(frame: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
                 "trough_coverage": trough["coverage"],
                 "cycle_length_known": cycle["known"],
                 "cycle_length_coverage": cycle["coverage"],
-                "next_peak_in_24m": float(group["next_peak_in_horizon"].mean()),
-                "next_trough_in_24m": float(group["next_trough_in_horizon"].mean()),
+                "next_peak_in_horizon": float(group["next_peak_in_horizon"].mean()),
+                "next_trough_in_horizon": float(group["next_trough_in_horizon"].mean()),
             }
         )
     summary = pd.DataFrame(rows).sort_values(["flag", "fold"])
@@ -173,8 +173,8 @@ def summarize(frame: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
             "peak_coverage": float(group["peak_mask"].mean()),
             "trough_coverage": float(group["trough_mask"].mean()),
             "cycle_length_coverage": float(group["cycle_length_mask"].mean()),
-            "next_peak_in_24m": float(group["next_peak_in_horizon"].mean()),
-            "next_trough_in_24m": float(group["next_trough_in_horizon"].mean()),
+            "next_peak_in_horizon": float(group["next_peak_in_horizon"].mean()),
+            "next_trough_in_horizon": float(group["next_trough_in_horizon"].mean()),
         }
     return summary, totals
 

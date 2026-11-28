@@ -1,8 +1,8 @@
 # PR24/PR132 多任务辅助头 V2 方案
 
 > 日期：2026-11-28
-> 状态：V0、base/all4 双轨真实未来候选、V1-A、V2 和 V3 辅助头拓扑筛选
-> 已完成；主配置未选择；V1-B、V3 全量权重方法和 V4–V5 尚未启动
+> 状态：V0–V5 均已完成审计验证，包括 V1-A/V1-B、V2 全量、V3 拓扑与
+> 梯度权重、V4 PR132 全量和 V5 选择性部署；主配置未选择
 > 依据：`EXPERIMENT_B26M-PR24-MULTITASK_2026-11-27.md`、
 > `EXPERIMENT_B26M-PR24-MULTITASK-FUTURE_2026-11-27.md`
 
@@ -137,6 +137,11 @@ final = template + gate * delta
 曲线退化超过 10%。因此不启动 V1-B 残差头训练。详见
 `EXPERIMENT_B26M-PR24-MULTITASK-V1A_2026-11-28.md`。
 
+V1-B 使用 leave-one-target-cycle-out RandomForest 学习残差 gate：48 个组中
+27 个优于 baseline，oracle gate 可改善 43 个组；但它是 post-hoc 门控，
+且依赖尚待定性的 R1B forecast-origin。详见
+`EXPERIMENT_B26M-PR24-MULTITASK-V1B_2026-11-28.md`。
+
 ### V2：曲线—事件一致性
 
 只在事件落在当前预测窗口内时启用：
@@ -154,6 +159,10 @@ Tv_head ↔ differentiable_trough_time(curve)
 0.05/0.10 筛选。曲线 MAE 仅改善 0.05%–0.15%，峰幅和周期长度变差，
 0/2 通过，已停止扩五 seed。详见
 `EXPERIMENT_B26M-PR24-MULTITASK-V2-SCREEN_2026-11-28.md`。
+
+随后将 0.05 扩到 raw/13m 五 seed + chrono：CV5 两轨都只有 1/5 seed 的
+Full 改善，chrono 仅 raw SC21 两项一致；不再扩展固定 consistency weight。
+详见 `EXPERIMENT_B26M-PR24-MULTITASK-V2-FULL_2026-11-28.md`。
 
 ### V3：损失与权重
 
@@ -202,6 +211,17 @@ raw、seed2021、fold1–4 的 MLP-128/256 筛选结果：
 规则，不扩五 seed、不跑 chrono。详见
 `EXPERIMENT_B26M-PR24-MULTITASK-V3-TOPOLOGY_2026-11-28.md`。
 
+景修随后要求把 MLP256 作为 exploratory candidate 跑完全量。五 seed CV5
+相对 V0 linear all4 变差：raw Full/Block24 `+0.80%/+1.40%`，
+13m `+0.63%/+0.32%`。chrono 有混合改善，但 13m SC24 recursive
+恶化 7.52%。原预登记结论不变，主配置仍未选择。详见
+`EXPERIMENT_B26M-PR24-MULTITASK-V3-FULL_2026-11-28.md`。
+
+梯度方法同时筛选：PCGrad 的 Full/Block24 为 `-0.24%/-0.90%`，
+峰时/谷时/峰幅改善，但周期长度恶化 8.62%；GradNorm-style proxy
+曲线变差且周期长度恶化 5.59%。两者均未通过。详见
+`EXPERIMENT_B26M-PR24-MULTITASK-V3-GRAD_2026-11-28.md`。
+
 ### V4：PR132 全量版
 
 ```text
@@ -215,6 +235,11 @@ raw、seed2021、fold1–4 的 MLP-128/256 筛选结果：
 
 PR132 是完整周期形状和周期长度头的自然落点。raw 与 13m 分开训练，不合并评价。
 
+执行结果（2026-11-28）：PR132 base/all4 在 raw/13m 五 seed CV5 和 chrono
+全部完成。all4 的 Full 与 direct-cycle 在两轨均差于 base，只有 2/10
+track-seed 配对改善；chrono 呈混合结果。主配置未选择。详见
+`EXPERIMENT_B26M-PR24-MULTITASK-V4_2026-11-28.md`。
+
 ### V5：选择性部署
 
 只有同时满足以下条件才启用模板/修正：
@@ -225,6 +250,11 @@ PR132 是完整周期形状和周期长度头的自然落点。raw 与 13m 分�
 - 内层验证曲线、峰区、谷区均不退化。
 
 否则退回未条件化 PatchTST 曲线。
+
+执行结果（2026-11-28）：用双峰稳定性、事件峰位、R1B 训练支持范围和
+模板峰误差四项门完成 120 条选择性部署结果。只有 SC21 部分 seed 启用，
+SC22/SC24 因 stable double 全部回退 baseline；启用率 15.83%，收益有限。
+详见 `EXPERIMENT_B26M-PR24-MULTITASK-V5-SELECTIVE_2026-11-28.md`。
 
 ## 5. 评价矩阵
 

@@ -46,8 +46,19 @@ def main() -> None:
     errors: list[str] = []
     rows = []
     for des, (track, hidden) in CANDIDATES.items():
-        result_dirs = sorted((ROOT / "results").glob(f"*_{des}_F*_seed{SEED}"))
-        configs = sorted((ROOT / "configs").glob(f"{des}_mtall4_F*_seed{SEED}_*.json"))
+        result_dirs = []
+        configs = []
+        for fold in FOLDS:
+            result_dirs.extend(
+                sorted((ROOT / "results").glob(f"*_{des}_F{fold}_seed{SEED}"))
+            )
+            configs.extend(
+                sorted(
+                    (ROOT / "configs").glob(
+                        f"{des}_mtall4_F{fold}_seed{SEED}_*.json"
+                    )
+                )
+            )
         if len(result_dirs) != 4 or len(configs) != 4:
             errors.append(f"{des}: results={len(result_dirs)} configs={len(configs)}")
             continue
@@ -135,8 +146,13 @@ def main() -> None:
             ].any()
         ),
         "decision": "stop_cross_track_expansion",
+        "figures_png": int((OUT / "v3_topology_metric_deltas.png").exists()),
+        "figures_pdf": int((OUT / "v3_topology_metric_deltas.pdf").exists()),
         "errors": errors,
     }
+    if not payload["figures_png"] or not payload["figures_pdf"]:
+        errors.append("missing V3 topology PNG/PDF summary figure")
+        payload["status"] = "FAIL"
     (OUT / "audit.json").write_text(
         json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )

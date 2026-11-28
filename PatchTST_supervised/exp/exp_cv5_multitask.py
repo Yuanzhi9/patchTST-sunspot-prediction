@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import json
 import os
+import random
 import time
 
 import numpy as np
@@ -120,6 +121,93 @@ class Exp_CV5_MultiTask(Exp_CV5):
                 )
         return torch.stack(losses).mean() if losses else curve.sum() * 0.0
 
+    def _task_losses(self, curve_loss, aux_pred, aux_true, aux_mask, consistency):
+        tasks = [curve_loss]
+        for column in MODE_TO_COLUMNS[self.args.mt_mode]:
+            mask = aux_mask[:, column].bool()
+            if mask.any():
+                tasks.append(
+                    self.args.mt_aux_weight
+                    * F.smooth_l1_loss(
+                        aux_pred[mask, column],
+                        aux_true[mask, column],
+                        beta=0.5,
+                    )
+                )
+        if float(getattr(self.args, "mt_consistency_weight", 0.0)) > 0:
+            tasks.append(self.args.mt_consistency_weight * consistency)
+        return tasks
+
+    def _pcgrad_step(self, losses):
+        params = [p for p in self.model.parameters() if p.requires_grad]
+        task_grads = []
+        for loss in losses:
+            grads = torch.autograd.grad(
+                loss,
+                params,
+                retain_graph=True,
+                allow_unused=True,
+            )
+            task_grads.append(
+                [torch.zeros_like(param) if grad is None else grad for grad, param in zip(grads, params)]
+            )
+        projected = []
+        for index, grad in enumerate(task_grads):
+            current = [item.clone() for item in grad]
+            order = list(range(len(task_grads)))
+            random.shuffle(order)
+            for other_index in order:
+                if other_index == index:
+                    continue
+                other = task_grads[other_index]
+                inner = sum(
+                    float(torch.sum(left * right))
+                    for left, right in zip(current, other)
+                )
+                if inner < 0:
+                    other_norm = sum(float(torch.sum(item * item)) for item in other)
+                    if other_norm > 1e-12:
+                        scale = inner / other_norm
+                        current = [
+                            left - scale * right
+                            for left, right in zip(current, other)
+                        ]
+            projected.append(current)
+        for param_index, param in enumerate(params):
+            param.grad = sum(
+                grad[param_index] for grad in projected
+            )
+
+    def _gradnorm_proxy_step(self, losses, initial_losses):
+        params = [p for p in self.model.parameters() if p.requires_grad]
+        detached = torch.stack([loss.detach() for loss in losses])
+        if initial_losses is None:
+            initial_losses = detached.clone()
+        grad_norms = []
+        for loss in losses:
+            grads = torch.autograd.grad(
+                loss,
+                params,
+                retain_graph=True,
+                allow_unused=True,
+            )
+            norm = torch.sqrt(
+                sum(
+                    torch.sum((torch.zeros_like(param) if grad is None else grad) ** 2)
+                    for grad, param in zip(grads, params)
+                )
+                + 1e-12
+            )
+            grad_norms.append(norm.detach())
+        grad_norms_t = torch.stack(grad_norms)
+        rate = detached / initial_losses.clamp_min(1e-8)
+        target = grad_norms_t.mean() * (rate / rate.mean()).pow(1.5)
+        weights = target / grad_norms_t.clamp_min(1e-8)
+        weights = weights / weights.sum() * len(losses)
+        weighted_loss = sum(weight * loss for weight, loss in zip(weights, losses))
+        weighted_loss.backward()
+        return initial_losses
+
     def vali(self, vali_data, vali_loader, criterion):
         total_loss = []
         self.model.eval()
@@ -176,6 +264,7 @@ class Exp_CV5_MultiTask(Exp_CV5):
             f"mode={self.args.mt_mode} train_windows={len(train_data)} "
             f"inner_val_windows={len(vali_data)}"
         )
+        initial_task_losses = None
         for epoch in range(self.args.train_epochs):
             self.model.train()
             epoch_time = time.time()
@@ -187,7 +276,33 @@ class Exp_CV5_MultiTask(Exp_CV5):
                 event_y = event_y.float().to(self.device)
                 event_mask = event_mask.float().to(self.device)
 
-                if self.args.use_amp:
+                if self.args.mt_grad_mode != "none":
+                    outputs, aux_pred = self.model(batch_x)
+                    outputs = self._curve_outputs(outputs)
+                    f_dim = -1 if self.args.features == "MS" else 0
+                    targets = batch_y[:, -self.args.pred_len :, f_dim:]
+                    curve_loss = criterion(outputs, targets)
+                    aux_loss = self._aux_loss(aux_pred, event_y, event_mask)
+                    consistency = self._consistency_loss(
+                        outputs, aux_pred, event_y, event_mask
+                    )
+                    task_losses = self._task_losses(
+                        curve_loss,
+                        aux_pred,
+                        event_y,
+                        event_mask,
+                        consistency,
+                    )
+                    if self.args.mt_grad_mode == "pcgrad":
+                        self._pcgrad_step(task_losses)
+                        loss = sum(task_losses)
+                    else:
+                        initial_task_losses = self._gradnorm_proxy_step(
+                            task_losses, initial_task_losses
+                        )
+                        loss = sum(task_losses)
+                    model_optim.step()
+                elif self.args.use_amp:
                     with torch.cuda.amp.autocast():
                         outputs, aux_pred = self.model(batch_x)
                         outputs = self._curve_outputs(outputs)
@@ -333,6 +448,7 @@ class Exp_CV5_MultiTask(Exp_CV5):
         meta["mt_weighting"] = self.args.mt_weighting
         meta["mt_consistency_weight"] = self.args.mt_consistency_weight
         meta["mt_head_hidden"] = self.args.mt_head_hidden
+        meta["mt_grad_mode"] = self.args.mt_grad_mode
         meta["event_target_kind"] = self.args.event_target_kind
         meta["aux_columns"] = [
             "next_peak_amplitude",
