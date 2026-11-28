@@ -36,6 +36,7 @@
 | **PR24-MT-FUTURE** | 11.27 | Stage 10 | raw/13m 独立全历史五 seed 真实预测 + R1A/R1B 峰值修正 | raw origin 2026-10；13m origin 2026-04；horizon168 | — | — | — | raw 峰值137.2@2035-01；13m 峰值153.9@2034-02；R1A H12/24/36 分离试验 | `EXPERIMENT_B26M-PR24-MULTITASK-FUTURE_2026-11-27.md` | ✅ |
 | **PR24-MULTITASK** | 11.27 | Stage 10 | PR24 曲线 + 峰幅/峰时/谷时辅助头，含单头、全量、权重和 chrono | CV5 五 seed；SC20/21/24 chrono 五 seed；V2 唯一 ID | CV5 26.988 / block 26.797 | — | — | 未稳定改善；峰时 3/3 改善，但曲线 2/3 和峰幅 2/3 恶化；不采纳 | `EXPERIMENT_B26M-PR24-MULTITASK_2026-11-27.md` | ✅ |
 | **PR24-MULTITASK-V0** | 11.28 | Stage 10 | 补齐周期长度头；raw/13m 独立 CV5 + target-cycle chrono | 四辅助输出；固定 w=0.1；seeds2019–2023；新 `target_SC21/22/24` 命名 | raw 26.789 / block 26.478；13m 16.309 / 17.612 | — | — | 曲线无稳定净增益；raw 峰时有弱信号；周期长度头未超训练折中位数 | `EXPERIMENT_B26M-PR24-MULTITASK-V0_2026-11-28.md` | ✅ |
+| **PR24-MTV0-FUTURE** | 11.28 | Stage 10 | base/all4 双轨全历史重训、真实未来预测与 SC24 图 | raw origin 2026-10；13m origin 2026-04；168 月；block24；五 seed | raw base/all4 峰 128.21/125.91；13m 146.07/135.22 | — | — | 主配置未选择；base/all4 并列保留；SC24 两种方法互有胜负 | `EXPERIMENT_B26M-PR24-MULTITASK-FUTURE-V0_2026-11-28.md` | ✅ |
 | **R1B-NEXT** | 11.24 | Stage 10 | 防泄漏审计 + W0 Ridge/RF 对称对照 | raw/13m；SC19–24；log/raw/ratio；seeds2019–2023 | raw 最低 38.72；13m 最低 34.45 | — | — | 审计待定性；不设主口径；平均改善与单周期崩坏并存 | `EXPERIMENT_B26M-R1B-NEXT_2026-11-24.md` | 无训练 |
 | **R1B-MULTI** | 11.23 | Stage 10 | 周期级峰幅 raw/13m 双轨扩周期 | 24 周期 LOOCV；目标 19–24 顺序扩测；W0/W1/W1-AA-control/W2-AA | raw W0-RF 44.70；13m 38.63 | — | — | W0 优于中位数；W1/aa 无稳定增量；RF 保留候选 | `EXPERIMENT_B26M-R1B-MULTICYCLE_2026-11-23.md` | 无训练 |
 | **DOUBLE-PEAK-AUDIT** | 11.23 | Stage 10 | 双峰标签稳定性审计 | 24 周期；raw/13/17/21m × prominence 3/5/10 | — | — | — | 9 stable double、1 single、14 ambiguous；禁止硬分类 | `EXPERIMENT_B26M-DOUBLE-PEAK-AUDIT_2026-11-23.md` | 无训练 |
@@ -1413,3 +1414,29 @@ CV5 五 seed 结果：raw base/all4 Full `26.821/26.789`，Block24
 - `analysis/pr24_multitask_v0_chrono/audit.json`
 - `analysis/pr24_multitask_v0_aux_summary.csv`
 - `analysis/pr24_multitask_v0_cycle_length/summary.csv`
+
+### PR24 多任务 V0 候选真实未来预测（2026-11-28）
+
+对 raw/13m 两条数据轨道分别从零重训 `base` 和 `all4`，各五 seed，
+共 20 个未来候选。raw 起报 2026-10，13m 起报 2026-04，均做 168 月
+recursive block24，正式输出 clip0。
+
+未来峰谷中位数：
+
+- raw base：谷 2030-04 / 0.21，峰 2034-08 / 128.21；
+- raw all4：谷 2030-08 / 2.48，峰 2035-05 / 125.91；
+- 13m base：谷 2030-03 / 3.51，峰 2034-09 / 146.07；
+- 13m all4：谷 2030-06 / 0.00，峰 2034-08 / 135.22。
+
+SC24 历史盲测 recursive MAE：raw base/all4 `14.483/14.243`，
+13m `9.438/8.748`；observed-update 为 raw `14.779/15.187`，
+13m `8.554/8.206`。互有胜负，未确定主配置。
+
+20 个 config、forecast、checkpoint 与数据哈希审计通过。实际未来图和
+SC24 图均按 raw/13m 分开输出 PNG/PDF。
+
+证据：
+
+- `EXPERIMENT_B26M-PR24-MULTITASK-FUTURE-V0_2026-11-28.md`
+- `analysis/pr24_multitask_v0_future/`
+- `analysis/pr24_multitask_future_v0_candidates/`

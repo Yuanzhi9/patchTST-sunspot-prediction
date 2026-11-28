@@ -1,7 +1,7 @@
 # PR24/PR132 多任务辅助头 V2 方案
 
 > 日期：2026-11-28
-> 状态：V0 已完成；V1–V5 尚未启动
+> 状态：V0 及 base/all4 双轨真实未来候选已完成；主配置未选择；V1–V5 尚未启动
 > 依据：`EXPERIMENT_B26M-PR24-MULTITASK_2026-11-27.md`、
 > `EXPERIMENT_B26M-PR24-MULTITASK-FUTURE_2026-11-27.md`
 

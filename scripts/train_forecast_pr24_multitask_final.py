@@ -50,7 +50,8 @@ def set_seed(seed: int) -> None:
     torch.backends.cudnn.benchmark = False
 
 
-def make_model_args() -> SimpleNamespace:
+def make_model_args(variant: str) -> SimpleNamespace:
+    mt_mode = "none" if variant == "base" else "all4"
     return SimpleNamespace(
         enc_in=3,
         seq_len=132,
@@ -72,7 +73,7 @@ def make_model_args() -> SimpleNamespace:
         decomposition=0,
         kernel_size=25,
         activation="gelu",
-        mt_mode="all",
+        mt_mode=mt_mode,
         mt_weighting="fixed",
     )
 
@@ -161,9 +162,14 @@ def build_dataset(
     )
 
 
-def aux_loss(aux_pred: torch.Tensor, aux_true: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+def aux_loss(
+    aux_pred: torch.Tensor,
+    aux_true: torch.Tensor,
+    mask: torch.Tensor,
+    columns: tuple[int, ...],
+) -> torch.Tensor:
     losses = []
-    for column in (0, 1, 2):
+    for column in columns:
         valid = mask[:, column].bool()
         if valid.any():
             losses.append(
@@ -191,10 +197,12 @@ def train_one(
     learning_rate: float,
     horizon: int,
     block_size: int,
+    variant: str,
 ) -> pd.DataFrame:
     set_seed(seed)
-    model_args = make_model_args()
-    setting = f"FINAL-PR24-MT-{track.upper()}_seed{seed}"
+    model_args = make_model_args(variant)
+    aux_columns = () if variant == "base" else (0, 1, 2, 3)
+    setting = f"FINAL-PR24-MTV0-{variant.upper()}-{track.upper()}_seed{seed}"
     checkpoint_dir = checkpoint_root / setting
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     dataset = build_dataset(
@@ -240,8 +248,12 @@ def train_one(
             curve = curve[:, -model_args.pred_len :, -1]
             target = batch_y[:, -model_args.pred_len :, -1]
             curve_loss = curve_criterion(curve, target)
-            aux_value = aux_loss(aux, event_y, event_mask)
-            total = curve_loss + 0.1 * aux_value
+            if aux_columns:
+                aux_value = aux_loss(aux, event_y, event_mask, aux_columns)
+                total = curve_loss + 0.1 * aux_value
+            else:
+                aux_value = curve_loss.detach() * 0.0
+                total = curve_loss
             total.backward()
             optimizer.step()
             scheduler.step()
@@ -273,16 +285,20 @@ def train_one(
         "epochs": epochs,
         "batch_size": batch_size,
         "learning_rate": learning_rate,
-        "mt_aux_weight": 0.1,
+        "mt_aux_weight": 0.1 if aux_columns else 0.0,
+        "variant": variant,
+        "mt_mode": model_args.mt_mode,
+        "aux_columns": aux_columns,
         "n_windows": len(dataset),
     }
     torch.save(checkpoint, checkpoint_dir / "full_checkpoint.pth")
     config_root.mkdir(parents=True, exist_ok=True)
     config = {
-        "experiment_id": "FINAL-PR24-MT-2026-10",
+        "experiment_id": f"FINAL-PR24-MTV0-{track}-{variant}",
         "setting": setting,
         "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "seed": seed,
+        "variant": variant,
         "data_csv": (
             str(data_path.relative_to(ROOT))
             if data_path.is_relative_to(ROOT)
@@ -292,7 +308,8 @@ def train_one(
         "target_track": track,
         "last_date": frame["date"].iloc[-1].strftime("%Y-%m-%d"),
         "model_args": vars(model_args),
-        "mt_aux_weight": 0.1,
+        "mt_aux_weight": 0.1 if aux_columns else 0.0,
+        "aux_columns": aux_columns,
         "training_protocol": checkpoint["training_protocol"],
         "n_windows": len(dataset),
         "horizon": horizon,
@@ -317,16 +334,30 @@ def train_one(
         prediction = curve[0, :, -1].cpu().numpy()
         aux_np = aux[0].cpu().numpy()
         take = min(block_size, model_args.pred_len, horizon - produced)
-        block_rows.append(
-            {
-                "seed": seed,
-                "block_index": block_index,
-                "input_end_date": (origin_date + pd.DateOffset(months=produced)).strftime("%Y-%m"),
-                "next_peak_raw": float(aux_np[0] * scale + mean),
-                "months_to_next_peak": float(aux_np[1] * 12.0),
-                "months_to_next_trough": float(aux_np[2] * 12.0),
-            }
-        )
+        block_row = {
+            "seed": seed,
+            "block_index": block_index,
+            "input_end_date": (origin_date + pd.DateOffset(months=produced)).strftime("%Y-%m"),
+        }
+        if aux_columns:
+            block_row.update(
+                {
+                    "next_peak_amplitude": float(aux_np[0] * scale + mean),
+                    "months_to_next_peak": float(aux_np[1] * 12.0),
+                    "months_to_next_trough": float(aux_np[2] * 12.0),
+                    "cycle_length": float(aux_np[3] * 12.0),
+                }
+            )
+        else:
+            block_row.update(
+                {
+                    "next_peak_amplitude": "not_applicable",
+                    "months_to_next_peak": "not_applicable",
+                    "months_to_next_trough": "not_applicable",
+                    "cycle_length": "not_applicable",
+                }
+            )
+        block_rows.append(block_row)
         for lead in range(take):
             date = origin_date + pd.DateOffset(months=produced + 1)
             physical_raw = float(prediction[lead] * scale + mean)
@@ -363,6 +394,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--track", choices=["raw", "smooth13"], required=True)
+    parser.add_argument("--variant", choices=["base", "all4"], default="all4")
     parser.add_argument("--data_csv", type=Path)
     parser.add_argument("--out_dir", type=Path)
     parser.add_argument("--checkpoint_root", type=Path, default=ROOT / "checkpoints")
@@ -378,7 +410,9 @@ def main() -> None:
         raise RuntimeError("CUDA is required")
     data_path = args.data_csv or (DATA if args.track == "raw" else SMOOTH_DATA)
     out_dir = args.out_dir or (
-        ROOT / "analysis/pr24_multitask_future_forecast" / f"{args.track}_target"
+        ROOT
+        / "analysis/pr24_multitask_future_v0_candidates"
+        / f"{args.track}_{args.variant}"
     )
     out_dir.mkdir(parents=True, exist_ok=True)
     frame = pd.read_csv(data_path, parse_dates=["date"]).sort_values("date")
@@ -404,6 +438,7 @@ def main() -> None:
         learning_rate=args.learning_rate,
         horizon=args.horizon,
         block_size=args.block_size,
+        variant=args.variant,
     )
 
 
