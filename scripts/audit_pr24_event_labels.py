@@ -182,6 +182,7 @@ def summarize(frame: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Audit PR24 cycle-event labels")
     parser.add_argument("--raw", type=Path, default=DEFAULT_RAW)
+    parser.add_argument("--target_csv", type=Path, default=DEFAULT_RAW)
     parser.add_argument("--smooth", type=Path, default=DEFAULT_SMOOTH)
     parser.add_argument("--boundaries", type=Path, default=DEFAULT_BOUNDARIES)
     parser.add_argument("--cv_file", type=Path, default=DEFAULT_CV)
@@ -191,6 +192,7 @@ def main() -> None:
     args = parser.parse_args()
 
     raw = pd.read_csv(args.raw, parse_dates=["date"]).sort_values("date")
+    target = pd.read_csv(args.target_csv, parse_dates=["date"]).sort_values("date")
     smooth = pd.read_csv(args.smooth, parse_dates=["date"]).sort_values("date")
     boundaries = pd.read_csv(
         args.boundaries,
@@ -199,12 +201,12 @@ def main() -> None:
     cv_spec = json.loads(args.cv_file.read_text(encoding="utf-8"))
 
     errors, warnings = validate_boundaries(raw, smooth, boundaries)
-    if len(raw) != int(cv_spec["n_months"]):
-        errors.append(f"raw rows {len(raw)} != CV n_months {cv_spec['n_months']}")
-    if raw["date"].iloc[0].strftime("%Y-%m") != cv_spec["start_date"]:
-        errors.append("raw start date does not match CV spec")
-    if raw["date"].iloc[-1].strftime("%Y-%m") != cv_spec["end_date"]:
-        errors.append("raw end date does not match CV spec")
+    if len(target) != int(cv_spec["n_months"]):
+        errors.append(f"target rows {len(target)} != CV n_months {cv_spec['n_months']}")
+    if target["date"].iloc[0].strftime("%Y-%m") != cv_spec["start_date"]:
+        errors.append("target start date does not match CV spec")
+    if target["date"].iloc[-1].strftime("%Y-%m") != cv_spec["end_date"]:
+        errors.append("target end date does not match CV spec")
 
     peaks = [
         {
@@ -231,8 +233,8 @@ def main() -> None:
         for flag in ["train", "val", "test"]:
             windows = build_windows(fold, flag, args.seq_len, args.pred_len)
             for window_index, (start, end) in enumerate(windows):
-                origin = raw["date"].iloc[start]
-                target_end = raw["date"].iloc[end]
+                origin = target["date"].iloc[start]
+                target_end = target["date"].iloc[end]
                 next_peak = next_event(origin, peaks, "date")
                 next_trough = next_event(origin, troughs, "date")
 
@@ -349,6 +351,10 @@ def main() -> None:
         "warnings": warnings,
         "inputs": {
             "raw": {"path": str(args.raw), "sha256": sha256(args.raw)},
+            "target_csv": {
+                "path": str(args.target_csv),
+                "sha256": sha256(args.target_csv),
+            },
             "smooth": {"path": str(args.smooth), "sha256": sha256(args.smooth)},
             "boundaries": {
                 "path": str(args.boundaries),

@@ -31,6 +31,12 @@ def parse_args():
         type=str,
         default="analysis/pr24_multitask_extrema/a0_labels/event_labels_all_windows.csv",
     )
+    parser.add_argument(
+        "--event_target_kind",
+        choices=["raw", "smooth13"],
+        default="raw",
+        help="Amplitude target track; timing labels keep the shared cycle boundaries.",
+    )
     parser.add_argument("--features", type=str, default="MS")
     parser.add_argument("--target", type=str, default="ssn")
     parser.add_argument("--freq", type=str, default="m")
@@ -117,7 +123,8 @@ def make_setting(args) -> str:
         f"_sl{args.seq_len}_ll{args.label_len}_pl{args.pred_len}"
         f"_dm{args.d_model}_nh{args.n_heads}_el{args.e_layers}"
         f"_df{args.d_ff}_p{args.patch_len}_s{args.stride}"
-        f"_mt{args.mt_mode}_aw{args.mt_aux_weight:g}_{args.mt_weighting}"
+        f"_et{args.event_target_kind}_mt{args.mt_mode}"
+        f"_aw{args.mt_aux_weight:g}_{args.mt_weighting}"
         f"_{args.des}_F{args.cv_fold}_seed{args.random_seed}"
     )
 
@@ -139,6 +146,7 @@ def save_config(args, setting: str) -> str:
         "data_sha256": file_sha256(data_path),
         "event_labels": args.event_labels,
         "event_labels_sha256": file_sha256(args.event_labels),
+        "event_target_kind": args.event_target_kind,
         "cv_file": args.cv_file,
         "cv_sha256": file_sha256(args.cv_file),
         "params": vars(args),

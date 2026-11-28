@@ -72,9 +72,13 @@ def smooth(series: pd.Series, window: int = 13) -> pd.Series:
     return series.rolling(window, center=True, min_periods=1).mean()
 
 
-def extrema(curve: pd.DataFrame) -> dict:
-    smooth_true = smooth(curve["true"])
-    smooth_pred = smooth(curve["pred"])
+def extrema(curve: pd.DataFrame, already_smoothed: bool = False) -> dict:
+    if already_smoothed:
+        smooth_true = curve["true"].astype(float)
+        smooth_pred = curve["pred"].astype(float)
+    else:
+        smooth_true = smooth(curve["true"])
+        smooth_pred = smooth(curve["pred"])
     distance = max(24, len(curve) // 8)
     peak_idx, peak_props = find_peaks(
         smooth_true.to_numpy(), distance=distance, prominence=2.0
@@ -124,9 +128,11 @@ def evaluate_one(result_dir: Path) -> dict:
     full = metric_block(pred, true)
     block = metric_block(curve["pred"].to_numpy(), curve["true"].to_numpy())
     step_mae = np.mean(np.abs(pred - true), axis=0).tolist()
-    ext = extrema(curve)
+    target_kind = meta.get("event_target_kind", "raw")
+    ext = extrema(curve, already_smoothed=target_kind == "smooth13")
     result = {
         "setting": meta["setting"],
+        "target_kind": target_kind,
         "fold": int(meta["fold"]),
         "outer_val": meta["fold_spec"]["outer_val"],
         "n_windows": int(len(pred)),

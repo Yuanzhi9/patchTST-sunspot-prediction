@@ -27,12 +27,16 @@ def metric_block(pred: np.ndarray, true: np.ndarray) -> dict:
     }
 
 
-def extrema(frame: pd.DataFrame, window: int, order: str) -> dict:
+def extrema(frame: pd.DataFrame, window: int, order: str, already_smoothed: bool = False) -> dict:
     dates = pd.to_datetime(frame["date"])
     true = frame["true"].astype(float)
     pred = frame["pred"].astype(float)
-    smooth_true = smooth(true, window)
-    smooth_pred = smooth(pred, window)
+    if already_smoothed:
+        smooth_true = true
+        smooth_pred = pred
+    else:
+        smooth_true = smooth(true, window)
+        smooth_pred = smooth(pred, window)
     valid = smooth_true.notna() & smooth_pred.notna()
     if not valid.any():
         raise RuntimeError("no valid smoothed values")
@@ -89,6 +93,7 @@ def main() -> None:
     parser.add_argument("--curve", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--smooth_window", type=int, default=13)
+    parser.add_argument("--already_smoothed", action="store_true", default=False)
     parser.add_argument(
         "--order",
         choices=["peak_then_trough", "trough_then_peak"],
@@ -107,7 +112,12 @@ def main() -> None:
         "curve": str(args.curve),
         "n_months": int(len(frame)),
         "raw_metrics": metric_block(pred, true),
-        "smoothed": extrema(frame, args.smooth_window, args.order),
+        "smoothed": extrema(
+            frame,
+            args.smooth_window,
+            args.order,
+            already_smoothed=args.already_smoothed,
+        ),
     }
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

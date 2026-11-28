@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import glob
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -23,6 +24,7 @@ MODE_COLUMNS = {
     "peak_time": [1],
     "trough_time": [2],
     "all": [0, 1, 2],
+    "all4": [0, 1, 2, 3],
 }
 
 
@@ -41,6 +43,9 @@ def metric_rows(
 ) -> list[dict]:
     rows = []
     for column in MODE_COLUMNS[mode]:
+        label = COLUMNS[column]
+        if column == 0:
+            label = f"next_peak_{meta['event_target_kind']}"
         valid = mask[:, column].astype(bool)
         if not valid.any():
             continue
@@ -56,7 +61,7 @@ def metric_rows(
             unit = "months"
         error = p - t
         row = {
-            "column": COLUMNS[column],
+            "column": label,
             "unit": unit,
             "n": int(valid.sum()),
             "mae": float(np.mean(np.abs(error))),
@@ -125,17 +130,25 @@ def main() -> None:
             "bias_mean": float(group["bias"].mean()),
             "median_abs_error_mean": float(group["median_abs_error"].mean()),
         }
-        if "within_6m" in group:
+        if (group["unit"] == "months").any():
             row["within_6m_mean"] = float(group["within_6m"].mean())
             row["within_12m_mean"] = float(group["within_12m"].mean())
         summary_rows.append(row)
     summary = pd.DataFrame(summary_rows)
     summary.to_csv(out_dir / "aux_summary.csv", index=False)
+    records = [
+        {
+            key: value
+            for key, value in record.items()
+            if not (isinstance(value, float) and math.isnan(value))
+        }
+        for record in summary.to_dict(orient="records")
+    ]
     payload = {
         "des": args.des,
         "seed": args.seed,
         "folds_found": len(result_dirs),
-        "summary": summary.to_dict(orient="records"),
+        "summary": records,
     }
     (out_dir / "aux_aggregate.json").write_text(
         json.dumps(payload, indent=2, ensure_ascii=False) + "\n",

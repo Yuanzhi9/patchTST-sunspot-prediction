@@ -22,9 +22,16 @@ EVENT_COLUMNS = [
 class Dataset_BlockCV_Event(Dataset_BlockCV):
     """Use the frozen CV5 windows and append event labels as targets only."""
 
-    def __init__(self, *args, event_labels_path: str, **kwargs) -> None:
+    def __init__(
+        self,
+        *args,
+        event_labels_path: str,
+        event_target_kind: str = "raw",
+        **kwargs,
+    ) -> None:
         super().__init__(*args, **kwargs)
         self.event_labels_path = str(event_labels_path)
+        self.event_target_kind = event_target_kind
         if not Path(event_labels_path).exists():
             raise FileNotFoundError(event_labels_path)
 
@@ -41,6 +48,7 @@ class Dataset_BlockCV_Event(Dataset_BlockCV):
             "peak_mask",
             "trough_mask",
             "cycle_length_mask",
+            "next_peak_date",
             "target_start_date",
         }
         missing = required.difference(labels.columns)
@@ -63,9 +71,22 @@ class Dataset_BlockCV_Event(Dataset_BlockCV):
 
         target_mean = float(self.scaler.mean_[-1])
         target_scale = float(self.scaler.scale_[-1])
-        amplitude = selected["next_peak_raw"].to_numpy(dtype=float)
-        amplitude_z = (amplitude - target_mean) / target_scale
+        if event_target_kind == "raw":
+            amplitude = selected["next_peak_raw"].to_numpy(dtype=float)
+        elif event_target_kind == "smooth13":
+            peak_dates = pd.to_datetime(
+                selected["next_peak_date"], errors="coerce"
+            )
+            target_by_date = pd.Series(
+                self.data_frame[self.target].to_numpy(dtype=float),
+                index=self.dates,
+            )
+            amplitude = target_by_date.reindex(peak_dates).to_numpy(dtype=float)
+        else:
+            raise ValueError(f"unsupported event_target_kind: {event_target_kind}")
         amplitude_mask = selected["peak_mask"].to_numpy(dtype=bool)
+        amplitude_mask &= np.isfinite(amplitude)
+        amplitude_z = (amplitude - target_mean) / target_scale
         amplitude_z = np.where(amplitude_mask, amplitude_z, 0.0)
 
         peak_time = selected["months_to_next_peak"].to_numpy(dtype=float) / 12.0
@@ -99,6 +120,7 @@ class Dataset_BlockCV_Event(Dataset_BlockCV):
     def metadata(self) -> dict:
         meta = super().metadata()
         meta["event_labels_path"] = self.event_labels_path
+        meta["event_target_kind"] = self.event_target_kind
         meta["event_columns"] = EVENT_COLUMNS
         meta["event_target_units"] = [
             "target standard deviations",
@@ -126,6 +148,7 @@ def build_cv5_event_data(args):
         target_transform=args.target_transform,
         train_window_limit=args.train_window_limit,
         event_labels_path=args.event_labels,
+        event_target_kind=args.event_target_kind,
     )
 
     train_set = Dataset_BlockCV_Event(flag="train", **common)

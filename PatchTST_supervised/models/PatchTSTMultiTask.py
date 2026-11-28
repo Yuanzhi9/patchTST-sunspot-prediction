@@ -26,6 +26,12 @@ MT_MODES = {
         "months_to_next_peak",
         "months_to_next_trough",
     ],
+    "all4": [
+        "next_peak_raw",
+        "months_to_next_peak",
+        "months_to_next_trough",
+        "cycle_length",
+    ],
 }
 
 
@@ -147,6 +153,7 @@ class Model(nn.Module):
                 "next_peak_raw": 0,
                 "months_to_next_peak": 1,
                 "months_to_next_trough": 2,
+                "cycle_length": 3,
             }
             for output_index, name in enumerate(self.aux_names):
                 aux[:, column_map[name]] = raw_aux[:, output_index]

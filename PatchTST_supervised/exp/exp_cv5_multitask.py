@@ -26,6 +26,7 @@ MODE_TO_COLUMNS = {
     "peak_time": [1],
     "trough_time": [2],
     "all": [0, 1, 2],
+    "all4": [0, 1, 2, 3],
 }
 
 
@@ -276,8 +277,9 @@ class Exp_CV5_MultiTask(Exp_CV5):
         meta["mt_mode"] = self.args.mt_mode
         meta["mt_aux_weight"] = self.args.mt_aux_weight
         meta["mt_weighting"] = self.args.mt_weighting
+        meta["event_target_kind"] = self.args.event_target_kind
         meta["aux_columns"] = [
-            "next_peak_raw",
+            "next_peak_amplitude",
             "months_to_next_peak",
             "months_to_next_trough",
             "cycle_length",

@@ -35,6 +35,7 @@
 |----|------|------|-----------|----------|--------------|-------|-----|------|------|-----------|
 | **PR24-MT-FUTURE** | 11.27 | Stage 10 | raw/13m 独立全历史五 seed 真实预测 + R1A/R1B 峰值修正 | raw origin 2026-10；13m origin 2026-04；horizon168 | — | — | — | raw 峰值137.2@2035-01；13m 峰值153.9@2034-02；R1A H12/24/36 分离试验 | `EXPERIMENT_B26M-PR24-MULTITASK-FUTURE_2026-11-27.md` | ✅ |
 | **PR24-MULTITASK** | 11.27 | Stage 10 | PR24 曲线 + 峰幅/峰时/谷时辅助头，含单头、全量、权重和 chrono | CV5 五 seed；SC20/21/24 chrono 五 seed；V2 唯一 ID | CV5 26.988 / block 26.797 | — | — | 未稳定改善；峰时 3/3 改善，但曲线 2/3 和峰幅 2/3 恶化；不采纳 | `EXPERIMENT_B26M-PR24-MULTITASK_2026-11-27.md` | ✅ |
+| **PR24-MULTITASK-V0** | 11.28 | Stage 10 | 补齐周期长度头；raw/13m 独立 CV5 + target-cycle chrono | 四辅助输出；固定 w=0.1；seeds2019–2023；新 `target_SC21/22/24` 命名 | raw 26.789 / block 26.478；13m 16.309 / 17.612 | — | — | 曲线无稳定净增益；raw 峰时有弱信号；周期长度头未超训练折中位数 | `EXPERIMENT_B26M-PR24-MULTITASK-V0_2026-11-28.md` | ✅ |
 | **R1B-NEXT** | 11.24 | Stage 10 | 防泄漏审计 + W0 Ridge/RF 对称对照 | raw/13m；SC19–24；log/raw/ratio；seeds2019–2023 | raw 最低 38.72；13m 最低 34.45 | — | — | 审计待定性；不设主口径；平均改善与单周期崩坏并存 | `EXPERIMENT_B26M-R1B-NEXT_2026-11-24.md` | 无训练 |
 | **R1B-MULTI** | 11.23 | Stage 10 | 周期级峰幅 raw/13m 双轨扩周期 | 24 周期 LOOCV；目标 19–24 顺序扩测；W0/W1/W1-AA-control/W2-AA | raw W0-RF 44.70；13m 38.63 | — | — | W0 优于中位数；W1/aa 无稳定增量；RF 保留候选 | `EXPERIMENT_B26M-R1B-MULTICYCLE_2026-11-23.md` | 无训练 |
 | **DOUBLE-PEAK-AUDIT** | 11.23 | Stage 10 | 双峰标签稳定性审计 | 24 周期；raw/13/17/21m × prominence 3/5/10 | — | — | — | 9 stable double、1 single、14 ambiguous；禁止硬分类 | `EXPERIMENT_B26M-DOUBLE-PEAK-AUDIT_2026-11-23.md` | 无训练 |
@@ -1382,3 +1383,33 @@ retrospective 起报点设计是否可接受，审核前不运行目标表示、
 
 证据：`analysis/r1b_next/`、
 `EXPERIMENT_B26M-R1B-NEXT_2026-11-24.md`。
+
+### PR24 多任务 V0：四辅助输出完整验证（2026-11-28）
+
+V0 新增独立 `cycle_length` 辅助输出，形成“曲线 + 峰幅 + 峰时 + 谷时 +
+周期长度”的 `all4`；固定辅助权重 0.1。raw 与官方 13m 分别使用各自数据、
+峰幅目标和训练轨迹，不混合标签。
+
+CV5 五 seed 结果：raw base/all4 Full `26.821/26.789`，Block24
+`26.461/26.478`；13m base/all4 Full `16.439/16.309`，Block24
+`17.903/17.612`。raw 只有 4/5 seed 的 Full 和 3/5 seed 的 Block24 改善；
+13m 两项均为 3/5。小幅均值变化没有形成稳定净增益。
+
+时间顺序留出改用实际目标周期 SC21/SC22/SC24 命名。60 个 base/all4
+五 seed run 的配置、数据和标签哈希、`outer_val` 与结果目录一一对应审计通过。
+配对 curve MAE 的 15 个 seed-target 组合中，all4 胜出数分别为：raw recursive
+7/15、raw update 5/15、13m recursive 7/15、13m update 7/15。raw recursive
+峰时均值 `7.87→7.07` 月、2/3 目标周期改善，但 13m 不成立，故只保留为
+峰时弱线索。
+
+周期长度头 CV5 MAE 为 raw/13m `14.03/13.95` 月，训练折中位数基线
+`13.91/13.92` 月；模型 ±6 月命中率 `17.7%/15.9%`，中位数 `30.3%/30.4%`。
+三组 chrono 均差于中位数。该头当前只能作诊断输出，不能直接控制模板长度。
+
+证据：
+
+- `EXPERIMENT_B26M-PR24-MULTITASK-V0_2026-11-28.md`
+- `analysis/pr24_multitask_v0_cv5/`
+- `analysis/pr24_multitask_v0_chrono/audit.json`
+- `analysis/pr24_multitask_v0_aux_summary.csv`
+- `analysis/pr24_multitask_v0_cycle_length/summary.csv`

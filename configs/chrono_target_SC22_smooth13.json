@@ -1,0 +1,59 @@
+{
+  "schema": "BASE-2026-11-M-target-cycle-chronological-holdout-v2",
+  "created_utc": "2026-11-28T00:00:00+00:00",
+  "data_csv": "PatchTST_supervised/dataset/sunspot_with_cycle_smoothed13_2026-04.csv",
+  "n_months": 3322,
+  "start_date": "1749-07",
+  "end_date": "2026-04",
+  "n_folds": 1,
+  "split_rule": "single chronological holdout; no cross-validation",
+  "target_cycle": 22,
+  "naming_note": "ID denotes the physical cycle being forecast",
+  "blocks": [
+    {
+      "block_id": 1,
+      "start": 0,
+      "end": 3321,
+      "n_months": 3322,
+      "start_date": "1749-07",
+      "end_date": "2026-04"
+    }
+  ],
+  "folds": [
+    {
+      "fold": 1,
+      "outer_val": {
+        "block_id": 1,
+        "start": 2841,
+        "end": 2972,
+        "n_months": 132,
+        "start_date": "1986-04",
+        "end_date": "1997-03"
+      },
+      "train_blocks": [
+        {
+          "block_id": 1,
+          "start": 0,
+          "end": 2840,
+          "n_months": 2841,
+          "start_date": "1749-07",
+          "end_date": "1986-03",
+          "inner_train": {
+            "start": 0,
+            "end": 2708,
+            "n_months": 2709,
+            "start_date": "1749-07",
+            "end_date": "1975-03"
+          },
+          "inner_val": {
+            "start": 2709,
+            "end": 2840,
+            "n_months": 132,
+            "start_date": "1975-04",
+            "end_date": "1986-03"
+          }
+        }
+      ]
+    }
+  ]
+}
