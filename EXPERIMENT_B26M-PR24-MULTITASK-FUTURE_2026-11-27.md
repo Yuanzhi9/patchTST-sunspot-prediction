@@ -75,6 +75,19 @@ analysis/pr24_multitask_future_correction/mt_profiles_with_R1A_R1B.png
 analysis/pr24_multitask_future_correction/mt_profiles_with_R1A_R1B.pdf
 ```
 
+正式学术单图（不再用 1×2 排版）：
+
+```text
+analysis/pr24_multitask_future_correction/mt_real_forecast_raw.png
+analysis/pr24_multitask_future_correction/mt_real_forecast_13m.png
+analysis/pr24_multitask_future_correction/old_raw_with_R1A_R1B.png
+analysis/pr24_multitask_future_correction/old_smooth13_with_R1A_R1B.png
+analysis/pr24_multitask_future_correction/mt_raw_with_R1A_R1B.png
+analysis/pr24_multitask_future_correction/mt_smooth13_with_R1A_R1B.png
+```
+
+每张图均有同名 PDF。
+
 数据：
 
 ```text

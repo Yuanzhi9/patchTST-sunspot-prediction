@@ -38,3 +38,14 @@ mt_real_forecast_raw_and_13m.png
 old_profiles_with_R1A_R1B.png
 mt_profiles_with_R1A_R1B.png
 ```
+
+正式交付使用拆分后的单图：
+
+```text
+mt_real_forecast_raw.png
+mt_real_forecast_13m.png
+old_raw_with_R1A_R1B.png
+old_smooth13_with_R1A_R1B.png
+mt_raw_with_R1A_R1B.png
+mt_smooth13_with_R1A_R1B.png
+```

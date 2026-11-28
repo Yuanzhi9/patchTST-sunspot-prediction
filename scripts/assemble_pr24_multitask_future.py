@@ -389,6 +389,69 @@ def plot_corrections(
     plt.close(fig)
 
 
+def plot_corrections_single(
+    data: pd.DataFrame,
+    target_kind: str,
+    ylabel: str,
+    output: Path,
+    title: str,
+) -> None:
+    colors = {
+        "R1B-Ridge": {12: "#79C7E3", 24: "#0072B2", 36: "#003F5C"},
+        "R1B-RF": {12: "#F2C14E", 24: "#D55E00", 36: "#8C3B00"},
+    }
+    line_styles = {12: ":", 24: "-", 36: "--"}
+    fig, ax = plt.subplots(figsize=(9.2, 5.4), dpi=300)
+    ax.plot(
+        data["date"],
+        data["median"],
+        color="black",
+        lw=1.8,
+        label="Uncorrected profile",
+    )
+    for source in ("R1B-Ridge", "R1B-RF"):
+        for width in WIDTHS:
+            key = f"{source}_H{width}"
+            if key not in data.columns:
+                continue
+            ax.plot(
+                data["date"],
+                data[key],
+                color=colors[source][width],
+                ls=line_styles[width],
+                lw=1.15,
+                label=f"R1A {source}, H={width} mo",
+            )
+    configure_axis(ax, ylabel)
+    ax.set_xlabel("Year")
+    ax.set_title(title, loc="left", fontsize=11, fontweight="bold")
+    missing_h12 = not {"R1B-Ridge_H12", "R1B-RF_H12"}.issubset(data.columns)
+    if missing_h12:
+        ax.text(
+            0.02,
+            0.96,
+            "H=12 not feasible for downward flat-peak correction",
+            transform=ax.transAxes,
+            va="top",
+            fontsize=7.5,
+            color="#555555",
+        )
+    handles, labels = ax.get_legend_handles_labels()
+    fig.legend(
+        handles,
+        labels,
+        loc="lower center",
+        ncol=4,
+        frameon=False,
+        fontsize=7.5,
+        bbox_to_anchor=(0.5, 0.01),
+    )
+    fig.tight_layout(rect=(0, 0.12, 1, 1))
+    for suffix in (".png", ".pdf"):
+        fig.savefig(output.with_suffix(suffix), facecolor="white", bbox_inches="tight")
+    plt.close(fig)
+
+
 def plot_real_forecast(
     raw_data: pd.DataFrame,
     raw_profile: pd.DataFrame,
@@ -463,6 +526,58 @@ def plot_real_forecast(
     plt.close(fig)
 
 
+def plot_real_forecast_single(
+    observed: pd.DataFrame,
+    profile: pd.DataFrame,
+    color: str,
+    label: str,
+    origin: str,
+    ylabel: str,
+    output: Path,
+) -> None:
+    recent = observed.loc[
+        observed["date"]
+        >= observed["date"].iloc[-1] - pd.DateOffset(years=15)
+    ]
+    fig, ax = plt.subplots(figsize=(9.2, 5.2), dpi=300)
+    ax.plot(recent["date"], recent["ssn"], color="black", lw=1.25, label="Observed")
+    ax.fill_between(
+        profile["date"],
+        profile["q10"],
+        profile["q90"],
+        color=color,
+        alpha=0.16,
+        linewidth=0,
+        label="Five-seed 10–90% range",
+    )
+    ax.plot(profile["date"], profile["median"], color=color, lw=1.8, label=label)
+    peak_index = int(profile["median"].idxmax())
+    peak_date = profile.loc[peak_index, "date"]
+    peak_value = float(profile.loc[peak_index, "median"])
+    ax.scatter(peak_date, peak_value, color=color, s=28, zorder=5)
+    ax.annotate(
+        f"SC26 peak: {peak_date:%Y-%m}, {peak_value:.1f}",
+        (peak_date, peak_value),
+        xytext=(6, 8),
+        textcoords="offset points",
+        fontsize=7.5,
+        color=color,
+    )
+    configure_axis(ax, ylabel)
+    ax.set_xlabel("Year")
+    ax.set_title(
+        f"{label} | forecast origin {origin}",
+        loc="left",
+        fontsize=11,
+        fontweight="bold",
+    )
+    ax.legend(frameon=False, fontsize=8, loc="upper right")
+    fig.tight_layout()
+    for suffix in (".png", ".pdf"):
+        fig.savefig(output.with_suffix(suffix), facecolor="white", bbox_inches="tight")
+    plt.close(fig)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     raw_data = pd.read_csv(RAW_DATA, parse_dates=["date"])
@@ -483,6 +598,24 @@ def main() -> None:
         mt_smooth,
         OUT / "mt_real_forecast_raw_and_13m",
     )
+    plot_real_forecast_single(
+        raw_data,
+        mt_raw,
+        "#D55E00",
+        "Raw-target multitask forecast",
+        "2026-10",
+        "Monthly raw SSN",
+        OUT / "mt_real_forecast_raw",
+    )
+    plot_real_forecast_single(
+        smooth_data,
+        mt_smooth,
+        "#0072B2",
+        "13m-target multitask forecast",
+        "2026-04",
+        "13-month smoothed SSN",
+        OUT / "mt_real_forecast_13m",
+    )
 
     old_raw_corr, old_raw_meta = build_corrections(old_raw, "raw", "old_PR24_raw")
     old_smooth_corr, old_smooth_meta = build_corrections(
@@ -498,6 +631,20 @@ def main() -> None:
         old_smooth_corr,
         OUT / "old_profiles_with_R1A_R1B",
         "Old PR24 future profiles with R1A local peak correction and R1B amplitudes",
+    )
+    plot_corrections_single(
+        old_raw_corr,
+        "raw",
+        "Monthly raw SSN",
+        OUT / "old_raw_with_R1A_R1B",
+        "Old PR24 raw profile with R1A/R1B peak correction",
+    )
+    plot_corrections_single(
+        old_smooth_corr,
+        "13m",
+        "13-month smoothed SSN",
+        OUT / "old_smooth13_with_R1A_R1B",
+        "Old PR24 13m profile with R1A/R1B peak correction",
     )
 
     mt_raw_corr, mt_raw_meta = build_corrections(
@@ -516,6 +663,20 @@ def main() -> None:
         mt_smooth_corr,
         OUT / "mt_profiles_with_R1A_R1B",
         "Multitask future profiles with R1A local peak correction and R1B amplitudes",
+    )
+    plot_corrections_single(
+        mt_raw_corr,
+        "raw",
+        "Monthly raw SSN",
+        OUT / "mt_raw_with_R1A_R1B",
+        "Multitask raw profile with R1A/R1B peak correction",
+    )
+    plot_corrections_single(
+        mt_smooth_corr,
+        "13m",
+        "13-month smoothed SSN",
+        OUT / "mt_smooth13_with_R1A_R1B",
+        "Multitask 13m profile with R1A/R1B peak correction",
     )
     peak_comparison_table(
         old_raw_corr, old_smooth_corr, mt_raw_corr, mt_smooth_corr
