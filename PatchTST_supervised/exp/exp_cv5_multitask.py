@@ -332,6 +332,7 @@ class Exp_CV5_MultiTask(Exp_CV5):
         meta["mt_aux_weight"] = self.args.mt_aux_weight
         meta["mt_weighting"] = self.args.mt_weighting
         meta["mt_consistency_weight"] = self.args.mt_consistency_weight
+        meta["mt_head_hidden"] = self.args.mt_head_hidden
         meta["event_target_kind"] = self.args.event_target_kind
         meta["aux_columns"] = [
             "next_peak_amplitude",

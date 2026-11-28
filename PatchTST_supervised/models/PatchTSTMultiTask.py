@@ -111,11 +111,18 @@ class Model(nn.Module):
         )
         self.model = PatchTST_backbone(**backbone_kwargs)
         self.aux_names = MT_MODES[self.mt_mode]
-        self.aux_head = (
-            nn.Linear(configs.d_model, len(self.aux_names))
-            if self.aux_names
-            else None
-        )
+        self.mt_head_hidden = int(getattr(configs, "mt_head_hidden", 0))
+        if not self.aux_names:
+            self.aux_head = None
+        elif self.mt_head_hidden > 0:
+            self.aux_head = nn.Sequential(
+                nn.Linear(configs.d_model, self.mt_head_hidden),
+                nn.GELU(),
+                nn.Dropout(configs.head_dropout),
+                nn.Linear(self.mt_head_hidden, len(self.aux_names)),
+            )
+        else:
+            self.aux_head = nn.Linear(configs.d_model, len(self.aux_names))
         self.mt_log_vars = (
             nn.Parameter(torch.zeros(len(self.aux_names)))
             if self.aux_names and self.mt_weighting == "uncertainty"

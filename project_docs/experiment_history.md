@@ -39,6 +39,7 @@
 | **PR24-MTV0-FUTURE** | 11.28 | Stage 10 | base/all4 双轨全历史重训、真实未来预测与 SC24 图 | raw origin 2026-10；13m origin 2026-04；168 月；block24；五 seed | raw base/all4 峰 128.21/125.91；13m 146.07/135.22 | — | — | 主配置未选择；base/all4 并列保留；SC24 两种方法互有胜负 | `EXPERIMENT_B26M-PR24-MULTITASK-FUTURE-V0_2026-11-28.md` | ✅ |
 | **PR24-MTV1A** | 11.28 | Stage 10 | R1B/all4 事件模板 + 固定门控残差零训练筛选 | base/all4；raw/13m；SC21/22/24；五 seed；H12/24/36；gate0–1 | 3660 detail；80 完整候选；通过 0 | — | — | 峰幅可改善但峰时不稳定；停止 V1-B 训练 | `EXPERIMENT_B26M-PR24-MULTITASK-V1A_2026-11-28.md` | 无训练 |
 | **PR24-MTV2-SCREEN** | 11.28 | Stage 10 | 曲线—事件可微一致性内层筛选 | raw；seed2021；folds1–4；cw0.05/0.10 | Full 27.190/27.199；Block24 26.724/26.723 | — | — | 曲线微改善但峰幅/周期长度退化；不扩五 seed | `EXPERIMENT_B26M-PR24-MULTITASK-V2-SCREEN_2026-11-28.md` | ✅ |
+| **PR24-MTV3-TOPO** | 11.28 | Stage 10 | 辅助头 linear→MLP128/256 拓扑筛选 | raw；seed2021；fold1–4；13m MLP256 同门确认 | MLP256 raw Full/Block +0.57/+0.02%；峰时-3.77%、谷时-12.61% | — | — | raw 通过、13m 周期长度恶化10.91%；不跨轨扩五 seed | `EXPERIMENT_B26M-PR24-MULTITASK-V3-TOPOLOGY_2026-11-28.md` | ✅ |
 | **R1B-NEXT** | 11.24 | Stage 10 | 防泄漏审计 + W0 Ridge/RF 对称对照 | raw/13m；SC19–24；log/raw/ratio；seeds2019–2023 | raw 最低 38.72；13m 最低 34.45 | — | — | 审计待定性；不设主口径；平均改善与单周期崩坏并存 | `EXPERIMENT_B26M-R1B-NEXT_2026-11-24.md` | 无训练 |
 | **R1B-MULTI** | 11.23 | Stage 10 | 周期级峰幅 raw/13m 双轨扩周期 | 24 周期 LOOCV；目标 19–24 顺序扩测；W0/W1/W1-AA-control/W2-AA | raw W0-RF 44.70；13m 38.63 | — | — | W0 优于中位数；W1/aa 无稳定增量；RF 保留候选 | `EXPERIMENT_B26M-R1B-MULTICYCLE_2026-11-23.md` | 无训练 |
 | **DOUBLE-PEAK-AUDIT** | 11.23 | Stage 10 | 双峰标签稳定性审计 | 24 周期；raw/13/17/21m × prominence 3/5/10 | — | — | — | 9 stable double、1 single、14 ambiguous；禁止硬分类 | `EXPERIMENT_B26M-DOUBLE-PEAK-AUDIT_2026-11-23.md` | 无训练 |
@@ -1473,3 +1474,18 @@ consistency weight 0.05/0.10 的 Full MAE 为 `27.190/27.199`，Block24 为
 
 证据：`EXPERIMENT_B26M-PR24-MULTITASK-V2-SCREEN_2026-11-28.md`、
 `analysis/pr24_multitask_v2_screen/`。
+
+### PR24 V3 辅助头拓扑筛选（2026-11-28）
+
+在 raw、seed2021、fold1–4 上比较 linear、MLP128 和 MLP256 辅助头。
+MLP128 的 Full/Block24 分别退化 `1.58%/1.12%`，超过 1% 曲线门。
+MLP256 的 Full/Block24 变化为 `+0.57%/+0.02%`，峰时/谷时 MAE
+改善 `3.77%/12.61%`，峰幅改善 `1.35%`，周期长度退化 `3.94%`，
+通过 raw 预设门。
+
+13m MLP256 的曲线、峰时和谷时均改善，但周期长度 MAE 恶化 `10.91%`，
+超过 5% 门。预先规定 raw/13m 同时通过才扩展，因此不跑五 seed 和 chrono。
+主配置仍未选择。
+
+证据：`EXPERIMENT_B26M-PR24-MULTITASK-V3-TOPOLOGY_2026-11-28.md`、
+`analysis/pr24_multitask_v3_topology/`。

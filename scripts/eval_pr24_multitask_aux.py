@@ -154,7 +154,7 @@ def main() -> None:
         json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
-    print(summary.to_string(index=False))
+    print(summary.to_string(index=False, na_rep="-"))
     print(json.dumps(payload, indent=2, ensure_ascii=False))
 
 
