@@ -77,6 +77,9 @@
 | 56 | V3 13m 未来预测图的峰时标注与右上图例重叠，曲线和文字不可读 | 峰位靠近绘图区右上方，图例使用固定 `upper right` | 峰谷注记图不能把图例放入数据高密度区域；优先把图例移到坐标区下方并横排，重画后必须逐张目视检查 |
 | 57 | Stage 2 screen 首次运行找不到 raw base，汇总直接中止 | 两个 base 路径 glob 少了 `results/` 前缀，却与 Stage1/all4 的完整 glob 混用 | result 路径 helper 必须统一相对仓库根目录；找不到时报告实际 glob 和候选目录数，禁止继续生成空汇总 |
 | 58 | Stage 2 chrono 差异图因复用 screen 模块的全局 `OUT`，被错误写到 CV5 目录 | helper 使用模块级输出目录，调用方没有显式传目录 | 可复用绘图函数必须显式传 `output_dir`；跨 split 产物先校验父目录，错误文件移入隔离区，不放正式目录 |
+| 59 | Stage 2 residual 初跑把基础曲线提前压成二维，物理反变换把“列”当“时间点” | `collect_split` 在保留通道维之前提取了 `[..., -1]` | 模型输出进入 scaler 反变换前必须保持 `(batch, horizon, 1)`；数组维度断言放在计算入口 |
+| 60 | Stage 2 residual 在 13m A0 上找不到 checkpoint，运行中止 | A0 目录只保留了预测数组，并非所有历史结果都保存 checkpoint | 学习型后处理只能从有 checkpoint 的基础模型启动；换 base 时先检查 checkpoint、config、result 三者齐全 |
+| 61 | Stage 2 peak-only Ridge 单输出返回一维系数，矩阵乘法报 `matmul` 维度错误 | sklearn 单目标 `predict` 返回 `(n,)`，双目标返回 `(n,2)` | 系数进入 basis 矩阵前统一 `reshape(n, -1)`；单/多输出分支使用同一应用函数 |
 
 ---
 
