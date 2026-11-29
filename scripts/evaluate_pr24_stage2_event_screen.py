@@ -16,7 +16,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "analysis/pr24_stage2_event_screen"
 SEEDS = (2019, 2020, 2021, 2022, 2023)
-FOLDS = (1, 2, 3, 4)
+FOLDS = (1, 2, 3, 4, 5)
 TRACKS = {
     "raw": {
         "id": "RAW",
@@ -469,7 +469,7 @@ def main() -> None:
         "seeds": list(SEEDS),
         "folds": list(FOLDS),
         "tracks": list(TRACKS),
-        "expected_candidate_rows": 480,
+        "expected_candidate_rows": 600,
         "checked_candidate_rows": len(detail),
         "figures_png": 4,
         "figures_pdf": 4,

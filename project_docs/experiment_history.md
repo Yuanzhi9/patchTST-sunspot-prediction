@@ -49,7 +49,7 @@
 | **PR24-MTV-SERIES-IMPROVE** | 11.29 | Stage 10 | 汇总 V 系列代表性局部改善并出独立曲线图 | 11 个配对候选；12 张 PNG/PDF | V4 13m SC24 -19.85%；V1B raw SC21 -18.84%；V3 raw SC22 -11.10% | — | — | 均为局部机制证据，不是全局模型排名 | `ANALYSIS_2026-11-29_vseries_improvement_curves.md` | 无训练 |
 | **PR24-MTV3-FUTURE** | 11.29 | Stage 10 | V3 MLP-256 raw/13m 全历史重训与真实未来预测 | raw origin 2026-10；13m origin 2026-04；168 月；五 seed；10 runs | raw 谷4.94@2030-09、峰137.27@2034-11；13m 谷1.97@2030-08、峰165.51@2034-02 | — | — | 条件未来情景；无 SC26 真值，不据此选主配置 | `EXPERIMENT_B26M-PR24-MULTITASK-V3-FUTURE_2026-11-29.md` | ✅ |
 | **EVENT2STAGE-STAGE1** | 11.29 | Stage 10 | 两步走 Stage 1 纯事件模型完整 CV5 + chrono | 四项事件头；无曲线头；raw/13m；五 seed；50 CV5 + 30 chrono | 峰时较中位数 -26.1%/-26.6%；谷时 -38.6%/-40.3% | — | — | 峰时/谷时最稳；峰幅跨周期不稳定；谷幅周期依赖 | `EXPERIMENT_B26M-EVENT2STAGE-STAGE1_2026-11-29.md` | ✅ |
-| **EVENT2STAGE-STAGE2** | 11.29 | Stage 10 | 预测事件条件化曲线修正 + 低维学习残差 screen | OOF 预测事件；raw/13m；五 seed；CV5 folds1–4 + SC21/22/24 | S2 time+soft amp：raw/13m CV5 Full -0.22%/-0.76%；chrono -0.52%/-1.65% | — | — | 峰区条件性改善；学习残差谷区退化；不设默认配置 | `EXPERIMENT_B26M-EVENT2STAGE-STAGE2_2026-11-29.md` | ✅ |
+| **EVENT2STAGE-STAGE2** | 11.29 | Stage 10 | 预测事件条件化曲线修正 + 低维学习残差 screen | OOF 预测事件；raw/13m；五 seed；CV5 folds1–5 + SC21/22/24 | S2 time+soft amp：raw/13m CV5 Full -0.22%/-0.89%；chrono -0.52%/-1.65% | — | — | 峰区条件性改善；学习残差谷区退化；不设默认配置 | `EXPERIMENT_B26M-EVENT2STAGE-STAGE2_2026-11-29.md` | ✅ |
 | **PLAN-RMSE-BLIND** | 11.29 | Stage 10 | 计划统一 RMSE、R 系列对照和严格固定快照盲测 | 候选清单；逐周期/分 horizon；R1A/R1B/Stage1/Stage2；文献口径表 | — | — | — | 后续执行，不作为已完成的“更优”证据 | `project_docs/PLAN_2026-11-29_rmse_blindtest_rseries.md` | 无训练 |
 | **CLAIM-EVIDENCE-SURVEY** | 11.29 | Stage 10 | 使用 deep-research 整理“效果更好”的文献依据与审稿材料 | 20 篇核验文献；项目 V0–V3、Stage 1、未来预测证据审计 | — | — | — | 当前可写条件性机制改善，不能写相对文献全面领先 | `project_docs/ANALYSIS_2026-11-29_claiming_improvement_evidence_plan.md` | 无训练 |
 | **R1B-NEXT** | 11.24 | Stage 10 | 防泄漏审计 + W0 Ridge/RF 对称对照 | raw/13m；SC19–24；log/raw/ratio；seeds2019–2023 | raw 最低 38.72；13m 最低 34.45 | — | — | 审计待定性；不设主口径；平均改善与单周期崩坏并存 | `EXPERIMENT_B26M-R1B-NEXT_2026-11-24.md` | 无训练 |
@@ -1604,11 +1604,11 @@ Stage 2 必须使用预测事件，并保留 baseline fallback 与扰动测试�
 ### 两步走 Stage 2 事件条件化曲线 screen（2026-11-29）
 
 使用 Stage 1 的 out-of-fold 预测事件，在 PR24 base 和 V0 all4 上测试局部
-时间修正、软峰幅修正和 peak-only 分支。五 seed × folds1–4 的 CV5，以及
+时间修正、软峰幅修正和 peak-only 分支。五 seed × folds1–5 的 CV5，以及
 SC21/22/24 × 五 seed 的 chrono 完成。
 
 `S2 time + soft amplitude` 相对 PR24 base 的 Full MAE 为 raw
-`-0.22%`、13m `-0.76%`；chrono 为 raw `-0.52%`、13m `-1.65%`。
+`-0.22%`、13m `-0.89%`；chrono 为 raw `-0.52%`、13m `-1.65%`。
 收益集中在峰区，单独事件时间几乎无效。raw 的谷区和跨 seed 方向仍不稳定，
 因此只保留为条件性候选，不设默认配置。
 

@@ -36,7 +36,7 @@ from evaluate_pr24_stage2_event_screen import (  # noqa: E402
 
 OUT = ROOT / "analysis/pr24_stage2_residual_screen"
 SEEDS = (2019, 2020, 2021, 2022, 2023)
-FOLDS = (1, 2, 3, 4)
+FOLDS = (1, 2, 3, 4, 5)
 TRACKS = {
     "raw": {
         "id": "RAW",
