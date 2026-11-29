@@ -150,7 +150,11 @@ def local_event_correction(
 
 def window_metrics(pred: np.ndarray, truth: np.ndarray) -> dict[str, float]:
     abs_error = np.abs(pred - truth)
-    rows: dict[str, float] = {"full_mae": float(abs_error.mean())}
+    squared_error = (pred - truth) ** 2
+    rows: dict[str, float] = {
+        "full_mae": float(abs_error.mean()),
+        "full_rmse": float(np.sqrt(squared_error.mean())),
+    }
     peak_indices = []
     trough_indices = []
     for index, curve in enumerate(truth):
@@ -174,10 +178,12 @@ def window_metrics(pred: np.ndarray, truth: np.ndarray) -> dict[str, float]:
             rows[f"{name}_time_mae"] = np.nan
             rows[f"{name}_amplitude_mae"] = np.nan
             rows[f"{name}_region_mae"] = np.nan
+            rows[f"{name}_region_rmse"] = np.nan
             continue
         time_errors = []
         amplitude_errors = []
         region_errors = []
+        region_squared_errors = []
         for index in indices:
             true_curve = truth[index]
             pred_curve = pred[index]
@@ -196,9 +202,19 @@ def window_metrics(pred: np.ndarray, truth: np.ndarray) -> dict[str, float]:
             region_errors.append(
                 float(np.mean(np.abs(pred_curve[left:right] - true_curve[left:right])))
             )
+            region_squared_errors.append(
+                float(
+                    np.mean(
+                        (pred_curve[left:right] - true_curve[left:right]) ** 2
+                    )
+                )
+            )
         rows[f"{name}_time_mae"] = float(np.mean(time_errors))
         rows[f"{name}_amplitude_mae"] = float(np.mean(amplitude_errors))
         rows[f"{name}_region_mae"] = float(np.mean(region_errors))
+        rows[f"{name}_region_rmse"] = float(
+            np.sqrt(np.mean(region_squared_errors))
+        )
     return rows
 
 
@@ -422,15 +438,18 @@ def main() -> None:
             folds=("fold", "nunique"),
             seeds=("seed", "nunique"),
             full_mae=("full_mae", "mean"),
+            full_rmse=("full_rmse", "mean"),
             activation_rate=("activation_rate", "mean"),
             peak_windows=("peak_windows", "mean"),
             peak_time_mae=("peak_time_mae", "mean"),
             peak_amplitude_mae=("peak_amplitude_mae", "mean"),
             peak_region_mae=("peak_region_mae", "mean"),
+            peak_region_rmse=("peak_region_rmse", "mean"),
             trough_windows=("trough_windows", "mean"),
             trough_time_mae=("trough_time_mae", "mean"),
             trough_amplitude_mae=("trough_amplitude_mae", "mean"),
             trough_region_mae=("trough_region_mae", "mean"),
+            trough_region_rmse=("trough_region_rmse", "mean"),
         )
     )
     baseline = summary.loc[summary["candidate"] == "PR24 base"].set_index("track")

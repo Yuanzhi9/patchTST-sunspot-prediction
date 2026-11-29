@@ -183,15 +183,18 @@ def main() -> None:
             targets=("target_cycle", "nunique"),
             seeds=("seed", "nunique"),
             full_mae=("full_mae", "mean"),
+            full_rmse=("full_rmse", "mean"),
             activation_rate=("activation_rate", "mean"),
             peak_windows=("peak_windows", "mean"),
             peak_time_mae=("peak_time_mae", "mean"),
             peak_amplitude_mae=("peak_amplitude_mae", "mean"),
             peak_region_mae=("peak_region_mae", "mean"),
+            peak_region_rmse=("peak_region_rmse", "mean"),
             trough_windows=("trough_windows", "mean"),
             trough_time_mae=("trough_time_mae", "mean"),
             trough_amplitude_mae=("trough_amplitude_mae", "mean"),
             trough_region_mae=("trough_region_mae", "mean"),
+            trough_region_rmse=("trough_region_rmse", "mean"),
         )
         .sort_values(["track", "candidate"])
     )

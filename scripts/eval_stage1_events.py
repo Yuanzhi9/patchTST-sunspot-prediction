@@ -72,6 +72,7 @@ def evaluate_one(result_dir: Path, track: str) -> tuple[list[dict], dict]:
             "model_mae": float(np.mean(np.abs(error))),
             "median_mae": float(np.mean(np.abs(baseline_error))),
             "model_rmse": float(np.sqrt(np.mean(error**2))),
+            "median_rmse": float(np.sqrt(np.mean(baseline_error**2))),
             "bias": float(np.mean(error)),
             "delta_pct": float(
                 (np.mean(np.abs(error)) / np.mean(np.abs(baseline_error)) - 1) * 100
@@ -117,6 +118,7 @@ def main() -> None:
             model_mae=("model_mae", "mean"),
             median_mae=("median_mae", "mean"),
             model_rmse=("model_rmse", "mean"),
+            median_rmse=("median_rmse", "mean"),
             bias=("bias", "mean"),
             delta_pct=("delta_pct", "mean"),
             within_6m=("within_6m", "mean"),

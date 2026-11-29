@@ -80,6 +80,7 @@
 | 59 | Stage 2 residual 初跑把基础曲线提前压成二维，物理反变换把“列”当“时间点” | `collect_split` 在保留通道维之前提取了 `[..., -1]` | 模型输出进入 scaler 反变换前必须保持 `(batch, horizon, 1)`；数组维度断言放在计算入口 |
 | 60 | Stage 2 residual 在 13m A0 上找不到 checkpoint，运行中止 | A0 目录只保留了预测数组，并非所有历史结果都保存 checkpoint | 学习型后处理只能从有 checkpoint 的基础模型启动；换 base 时先检查 checkpoint、config、result 三者齐全 |
 | 61 | Stage 2 peak-only Ridge 单输出返回一维系数，矩阵乘法报 `matmul` 维度错误 | sklearn 单目标 `predict` 返回 `(n,)`，双目标返回 `(n,2)` | 系数进入 basis 矩阵前统一 `reshape(n, -1)`；单/多输出分支使用同一应用函数 |
+| 62 | 补算 Stage 1 RMSE 时再次把 3 字段 CV5 与 4 字段 chrono 混入同一 `xargs -n 3`，参数错位并在重定向前失败 | 已有“固定字段数”规则没有落实到新命令 | 所有异构批量任务统一补 sentinel 到同一字段数，或拆成两个独立批；重定向失败后先确认没有覆盖正式评估文件 |
 
 ---
 
