@@ -14,14 +14,14 @@ exploratory 结果，最后一列必须与数值一起阅读。
 
 | 阶段 | 轨道 | 目标 | 方法 | 原 MAE | 优化 MAE | 变化 | 性质 |
 |---|---|---|---:|---|---:|---:|---:|---|
-| V4 PR132 | 13m | SC24 | direct-cycle | 23.48 | 18.82 | -19.85% | exploratory，整体 CV5 仍差于 base |
+| V4 PR132 | 13m | SC24 | direct-cycle | 23.48 | 18.82 | -19.85% | 完整 all4 候选，未被选择；CV5 总体仍差于 base |
 | V1-B | raw | SC21 | recursive | 42.39 | 34.41 | -18.84% | post-hoc learned gate，5/5 seed 改善 |
 | V1-B | 13m | SC22 | recursive | 22.90 | 19.01 | -16.98% | post-hoc learned gate，4/5 seed 改善 |
 | V3 MLP256 | raw | SC22 | recursive | 31.36 | 27.88 | -11.10% | exploratory，CV5 均值为退化 |
 | V3 MLP256 | 13m | SC22 | recursive | 24.80 | 22.23 | -10.37% | exploratory，SC24 recursive 反而恶化 |
 | V3 MLP256 | 13m | SC21 | update | 16.75 | 15.02 | -10.30% | exploratory |
 | V3 MLP256 | 13m | SC24 | update | 8.21 | 7.70 | -6.10% | 同 target recursive 恶化 |
-| V4 PR132 | raw | SC21 | direct-cycle | 51.11 | 48.72 | -4.67% | exploratory，raw SC22/24 恶化 |
+| V4 PR132 | raw | SC21 | direct-cycle | 51.11 | 48.72 | -4.67% | 完整 all4 候选，未被选择；raw SC22/24 恶化 |
 | V5 selective | raw | SC21 | recursive | 42.59 | 41.93 | -1.55% | 仅 1/5 seed 触发修正 |
 | V2 consistency | raw | SC21 | recursive | 42.59 | 42.09 | -1.19% | full 五 seed，CV5 均值仍差 |
 | V5 selective | 13m | SC21 | recursive | 36.22 | 35.86 | -0.99% | 4/5 seed 触发，SC22/24 全部回退 |

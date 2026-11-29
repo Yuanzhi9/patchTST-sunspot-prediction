@@ -268,8 +268,8 @@ def definitions() -> list[Candidate]:
         Candidate("v3_smooth13_SC22_recursive", "V3 MLP-256", "V3 exploratory", "smooth13", 22, "recursive", 24.802326, 22.229089, "Five-seed local improvement, but CV5 five-seed mean worsened.", v3_loader("smooth13", 22, "recursive")),
         Candidate("v3_smooth13_SC21_update", "V3 MLP-256", "V3 exploratory", "smooth13", 21, "update", 16.749419, 15.024041, "Five-seed local improvement; not a global selection.", v3_loader("smooth13", 21, "update")),
         Candidate("v3_smooth13_SC24_update", "V3 MLP-256", "V3 exploratory", "smooth13", 24, "update", 8.205785, 7.704911, "Update improves, while the same SC24 recursive case worsens.", v3_loader("smooth13", 24, "update")),
-        Candidate("v4_smooth13_SC24_P132", "V4 PR132 four-aux", "V4 exploratory", "smooth13", 24, "direct-cycle", 23.477708, 18.816436, "Direct 132-month call; overall CV5 still favors curve-only.", v4_loader("smooth13", 24)),
-        Candidate("v4_raw_SC21_P132", "V4 PR132 four-aux", "V4 exploratory", "raw", 21, "direct-cycle", 51.108930, 48.722495, "Direct 132-month call; raw SC22/24 worsen.", v4_loader("raw", 21)),
+        Candidate("v4_smooth13_SC24_P132", "V4 PR132 four-aux", "V4 all4 candidate", "smooth13", 24, "direct-cycle", 23.477708, 18.816436, "Direct 132-month call; CV5 five-seed mean favors curve-only; all4 is not selected.", v4_loader("smooth13", 24)),
+        Candidate("v4_raw_SC21_P132", "V4 PR132 four-aux", "V4 all4 candidate", "raw", 21, "direct-cycle", 51.108930, 48.722495, "Direct 132-month call; raw SC22/24 worsen; all4 is not selected.", v4_loader("raw", 21)),
         Candidate("v5_raw_SC21_all4_ridge_selective", "V5 selective deployment", "V5 selective", "raw", 21, "recursive", 42.593766, 41.931669, "Only 1/5 seeds met the deployment gate.", v5_loader("raw", 21, "all4", "ridge")),
         Candidate("v5_smooth13_SC21_base_ridge_selective", "V5 selective deployment", "V5 selective", "smooth13", 21, "recursive", 36.219319, 35.861525, "4/5 seeds met the gate; SC22/24 were blocked as stable double.", v5_loader("smooth13", 21, "base", "ridge")),
         Candidate("v2_raw_SC21_recursive", "V2 consistency 0.05", "V2 full", "raw", 21, "recursive", 42.593766, 42.088517, "Only raw SC21 improves consistently; CV5 five-seed mean worsened.", v2_loader("raw", 21, "recursive")),
@@ -303,7 +303,7 @@ def main() -> None:
             "V1-B post-hoc": "#6A3D9A",
             "V2 full": "#1F78B4",
             "V3 exploratory": "#D95F02",
-            "V4 exploratory": "#1B9E77",
+            "V4 all4 candidate": "#1B9E77",
             "V5 selective": "#E7298A",
         }
     )
