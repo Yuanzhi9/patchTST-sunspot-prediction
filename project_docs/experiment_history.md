@@ -47,6 +47,9 @@
 | **PR24-MTV5** | 11.28 | Stage 10 | 选择性部署门 | V1-A；双峰/R1B支持/事件对齐/模板误差 | enabled rate 15.83%；仅 SC21 启用 | — | — | SC22/24 stable-double 全部回退 baseline；收益有限 | `EXPERIMENT_B26M-PR24-MULTITASK-V5-SELECTIVE_2026-11-28.md` | 无训练 |
 | **PR24-MTV3-GRAD** | 11.28 | Stage 10 | PCGrad 与 GradNorm-style 代理筛选 | raw；seed2021；fold1–4；all4+四辅助任务 | PCGrad Full/Block -0.24/-0.90%；GradNorm proxy +2.50/+0.27% | — | — | 两者周期长度均过界；不扩五 seed | `EXPERIMENT_B26M-PR24-MULTITASK-V3-GRAD_2026-11-28.md` | ✅ |
 | **PR24-MTV-SERIES-IMPROVE** | 11.29 | Stage 10 | 汇总 V 系列代表性局部改善并出独立曲线图 | 11 个配对候选；12 张 PNG/PDF | V4 13m SC24 -19.85%；V1B raw SC21 -18.84%；V3 raw SC22 -11.10% | — | — | 均为局部机制证据，不是全局模型排名 | `ANALYSIS_2026-11-29_vseries_improvement_curves.md` | 无训练 |
+| **PR24-MTV3-FUTURE** | 11.29 | Stage 10 | V3 MLP-256 raw/13m 全历史重训与真实未来预测 | raw origin 2026-10；13m origin 2026-04；168 月；五 seed；10 runs | raw 谷4.94@2030-09、峰137.27@2034-11；13m 谷1.97@2030-08、峰165.51@2034-02 | — | — | 条件未来情景；无 SC26 真值，不据此选主配置 | `EXPERIMENT_B26M-PR24-MULTITASK-V3-FUTURE_2026-11-29.md` | ✅ |
+| **EVENT2STAGE-STAGE1** | 11.29 | Stage 10 | 两步走 Stage 1 纯事件模型完整 CV5 + chrono | 四项事件头；无曲线头；raw/13m；五 seed；50 CV5 + 30 chrono | 峰时较中位数 -26.1%/-26.6%；谷时 -38.6%/-40.3% | — | — | 峰时/谷时最稳；峰幅跨周期不稳定；谷幅周期依赖 | `EXPERIMENT_B26M-EVENT2STAGE-STAGE1_2026-11-29.md` | ✅ |
+| **CLAIM-EVIDENCE-SURVEY** | 11.29 | Stage 10 | 使用 deep-research 整理“效果更好”的文献依据与审稿材料 | 20 篇核验文献；项目 V0–V3、Stage 1、未来预测证据审计 | — | — | — | 当前可写条件性机制改善，不能写相对文献全面领先 | `project_docs/ANALYSIS_2026-11-29_claiming_improvement_evidence_plan.md` | 无训练 |
 | **R1B-NEXT** | 11.24 | Stage 10 | 防泄漏审计 + W0 Ridge/RF 对称对照 | raw/13m；SC19–24；log/raw/ratio；seeds2019–2023 | raw 最低 38.72；13m 最低 34.45 | — | — | 审计待定性；不设主口径；平均改善与单周期崩坏并存 | `EXPERIMENT_B26M-R1B-NEXT_2026-11-24.md` | 无训练 |
 | **R1B-MULTI** | 11.23 | Stage 10 | 周期级峰幅 raw/13m 双轨扩周期 | 24 周期 LOOCV；目标 19–24 顺序扩测；W0/W1/W1-AA-control/W2-AA | raw W0-RF 44.70；13m 38.63 | — | — | W0 优于中位数；W1/aa 无稳定增量；RF 保留候选 | `EXPERIMENT_B26M-R1B-MULTICYCLE_2026-11-23.md` | 无训练 |
 | **DOUBLE-PEAK-AUDIT** | 11.23 | Stage 10 | 双峰标签稳定性审计 | 24 周期；raw/13/17/21m × prominence 3/5/10 | — | — | — | 9 stable double、1 single、14 ambiguous；禁止硬分类 | `EXPERIMENT_B26M-DOUBLE-PEAK-AUDIT_2026-11-23.md` | 无训练 |
@@ -1569,3 +1572,38 @@ post-hoc learned gate `-18.84%`、V1-B 13m SC22 `-16.98%`。
 
 证据：`ANALYSIS_2026-11-29_vseries_improvement_curves.md`、
 `analysis/pr24_multitask_v_series_improvements/`。
+
+### V3 MLP-256 真实未来预测（2026-11-29）
+
+按 V3 MLP-256 all4 配置分别重训 raw/13m、五 seed，并生成 168 月
+recursive block24 条件情景。审计 `10/10 PASS`。
+
+raw 的谷中位为 `2030-09 / 4.94`，峰中位为 `2034-11 / 137.27`；
+13m 的谷中位为 `2030-08 / 1.97`，峰中位为
+`2034-02 / 165.51`。13m 五 seed 峰幅范围 `114.26–182.22`，分散明显。
+没有未来真值，因此这些结果不能转换为未来 MAE。
+
+证据：`EXPERIMENT_B26M-PR24-MULTITASK-V3-FUTURE_2026-11-29.md`、
+`analysis/pr24_multitask_v3_mlp256_future/`。
+
+### 两步走 Stage 1 纯事件模型（2026-11-29）
+
+Stage 1 不使用曲线头或联合曲线 loss，只预测峰幅、峰时、谷幅、谷时。
+CV5 50/50、chrono 30/30 完成，审计 `PASS`。
+
+CV5 相对气候中位数，raw/13m 峰时改善 `26.1%/26.6%`，谷时改善
+`38.6%/40.3%`。峰幅 CV5 改善，但 chrono 相对 V0 all4 为
+raw `+2.8%`、13m `+19.1%`。谷幅在 raw/13m SC21 仍明显差于中位数。
+Stage 2 必须使用预测事件，并保留 baseline fallback 与扰动测试。
+
+证据：`EXPERIMENT_B26M-EVENT2STAGE-STAGE1_2026-11-29.md`、
+`analysis/pr24_stage1_full/audit.json`。
+
+### “效果更好”的证据与文献边界（2026-11-29）
+
+使用 `deep-research` 对太阳周期预测、平滑口径、预测评价和多任务学习做定向
+调研。当前最强可写结论是事件时间相对气候中位数有稳定技能；尚不能写成相对
+物理前兆或 DTW analog 全面领先。论文材料需补同协议外部基线、消融、逐周期、
+分 horizon、统计不确定性和失败边界。
+
+证据：`project_docs/ANALYSIS_2026-11-29_claiming_improvement_evidence_plan.md`。

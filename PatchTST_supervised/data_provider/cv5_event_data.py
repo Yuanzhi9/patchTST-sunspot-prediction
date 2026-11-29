@@ -17,6 +17,12 @@ EVENT_COLUMNS = [
     "months_to_next_trough",
     "cycle_length",
 ]
+STAGE1_COLUMNS = [
+    "next_peak_amplitude",
+    "months_to_next_peak",
+    "next_trough_amplitude",
+    "months_to_next_trough",
+]
 
 
 class Dataset_BlockCV_Event(Dataset_BlockCV):
@@ -27,11 +33,13 @@ class Dataset_BlockCV_Event(Dataset_BlockCV):
         *args,
         event_labels_path: str,
         event_target_kind: str = "raw",
+        event_layout: str = "curve_aux",
         **kwargs,
     ) -> None:
         super().__init__(*args, **kwargs)
         self.event_labels_path = str(event_labels_path)
         self.event_target_kind = event_target_kind
+        self.event_layout = event_layout
         if not Path(event_labels_path).exists():
             raise FileNotFoundError(event_labels_path)
 
@@ -49,6 +57,7 @@ class Dataset_BlockCV_Event(Dataset_BlockCV):
             "trough_mask",
             "cycle_length_mask",
             "next_peak_date",
+            "next_trough_date",
             "target_start_date",
         }
         missing = required.difference(labels.columns)
@@ -71,15 +80,15 @@ class Dataset_BlockCV_Event(Dataset_BlockCV):
 
         target_mean = float(self.scaler.mean_[-1])
         target_scale = float(self.scaler.scale_[-1])
+        target_by_date = pd.Series(
+            self.data_frame[self.target].to_numpy(dtype=float),
+            index=self.dates,
+        )
         if event_target_kind == "raw":
             amplitude = selected["next_peak_raw"].to_numpy(dtype=float)
         elif event_target_kind == "smooth13":
             peak_dates = pd.to_datetime(
                 selected["next_peak_date"], errors="coerce"
-            )
-            target_by_date = pd.Series(
-                self.data_frame[self.target].to_numpy(dtype=float),
-                index=self.dates,
             )
             amplitude = target_by_date.reindex(peak_dates).to_numpy(dtype=float)
         else:
@@ -99,12 +108,46 @@ class Dataset_BlockCV_Event(Dataset_BlockCV):
         cycle_mask = selected["cycle_length_mask"].to_numpy(dtype=bool)
         cycle_length = np.where(cycle_mask, cycle_length, 0.0)
 
-        self.event_targets = np.stack(
-            [amplitude_z, peak_time, trough_time, cycle_length], axis=1
-        ).astype(np.float32)
-        self.event_masks = np.stack(
-            [amplitude_mask, amplitude_mask, trough_mask, cycle_mask], axis=1
-        ).astype(np.float32)
+        trough_dates = pd.to_datetime(
+            selected["next_trough_date"], errors="coerce"
+        )
+        trough_amplitude = target_by_date.reindex(trough_dates).to_numpy(dtype=float)
+        trough_amplitude_mask = trough_mask & np.isfinite(trough_amplitude)
+        trough_amplitude_z = (trough_amplitude - target_mean) / target_scale
+        trough_amplitude_z = np.where(
+            trough_amplitude_mask, trough_amplitude_z, 0.0
+        )
+
+        if event_layout == "stage1":
+            targets = [amplitude_z, peak_time, trough_amplitude_z, trough_time]
+            masks = [
+                amplitude_mask,
+                amplitude_mask,
+                trough_amplitude_mask,
+                trough_mask,
+            ]
+            self.event_columns = STAGE1_COLUMNS
+            self.event_units = [
+                "target standard deviations",
+                "years",
+                "target standard deviations",
+                "years",
+            ]
+        elif event_layout == "curve_aux":
+            targets = [amplitude_z, peak_time, trough_time, cycle_length]
+            masks = [amplitude_mask, amplitude_mask, trough_mask, cycle_mask]
+            self.event_columns = EVENT_COLUMNS
+            self.event_units = [
+                "target standard deviations",
+                "years",
+                "years",
+                "years",
+            ]
+        else:
+            raise ValueError(f"unsupported event_layout: {event_layout}")
+
+        self.event_targets = np.stack(targets, axis=1).astype(np.float32)
+        self.event_masks = np.stack(masks, axis=1).astype(np.float32)
 
     def __getitem__(self, index: int):
         seq_x, seq_y, seq_x_mark, seq_y_mark = super().__getitem__(index)
@@ -121,13 +164,8 @@ class Dataset_BlockCV_Event(Dataset_BlockCV):
         meta = super().metadata()
         meta["event_labels_path"] = self.event_labels_path
         meta["event_target_kind"] = self.event_target_kind
-        meta["event_columns"] = EVENT_COLUMNS
-        meta["event_target_units"] = [
-            "target standard deviations",
-            "years",
-            "years",
-            "years",
-        ]
+        meta["event_columns"] = self.event_columns
+        meta["event_target_units"] = self.event_units
         return meta
 
 
@@ -149,6 +187,7 @@ def build_cv5_event_data(args):
         train_window_limit=args.train_window_limit,
         event_labels_path=args.event_labels,
         event_target_kind=args.event_target_kind,
+        event_layout=getattr(args, "event_layout", "curve_aux"),
     )
 
     train_set = Dataset_BlockCV_Event(flag="train", **common)

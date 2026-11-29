@@ -50,7 +50,7 @@ def set_seed(seed: int) -> None:
     torch.backends.cudnn.benchmark = False
 
 
-def make_model_args(variant: str) -> SimpleNamespace:
+def make_model_args(variant: str, mt_head_hidden: int = 0) -> SimpleNamespace:
     mt_mode = "none" if variant == "base" else "all4"
     return SimpleNamespace(
         enc_in=3,
@@ -75,6 +75,7 @@ def make_model_args(variant: str) -> SimpleNamespace:
         activation="gelu",
         mt_mode=mt_mode,
         mt_weighting="fixed",
+        mt_head_hidden=mt_head_hidden,
     )
 
 
@@ -198,11 +199,13 @@ def train_one(
     horizon: int,
     block_size: int,
     variant: str,
+    mt_head_hidden: int,
+    experiment_tag: str,
 ) -> pd.DataFrame:
     set_seed(seed)
-    model_args = make_model_args(variant)
+    model_args = make_model_args(variant, mt_head_hidden)
     aux_columns = () if variant == "base" else (0, 1, 2, 3)
-    setting = f"FINAL-PR24-MTV0-{variant.upper()}-{track.upper()}_seed{seed}"
+    setting = f"{experiment_tag}-{variant.upper()}-{track.upper()}_seed{seed}"
     checkpoint_dir = checkpoint_root / setting
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     dataset = build_dataset(
@@ -288,13 +291,14 @@ def train_one(
         "mt_aux_weight": 0.1 if aux_columns else 0.0,
         "variant": variant,
         "mt_mode": model_args.mt_mode,
+        "mt_head_hidden": model_args.mt_head_hidden,
         "aux_columns": aux_columns,
         "n_windows": len(dataset),
     }
     torch.save(checkpoint, checkpoint_dir / "full_checkpoint.pth")
     config_root.mkdir(parents=True, exist_ok=True)
     config = {
-        "experiment_id": f"FINAL-PR24-MTV0-{track}-{variant}",
+        "experiment_id": f"{experiment_tag}-{track}-{variant}",
         "setting": setting,
         "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "seed": seed,
@@ -404,6 +408,8 @@ def main() -> None:
     parser.add_argument("--learning_rate", type=float, default=3e-4)
     parser.add_argument("--horizon", type=int, default=168)
     parser.add_argument("--block_size", type=int, default=24)
+    parser.add_argument("--mt_head_hidden", type=int, default=0)
+    parser.add_argument("--experiment_tag", default="FINAL-PR24-MTV0")
     args = parser.parse_args()
 
     if not torch.cuda.is_available():
@@ -439,6 +445,8 @@ def main() -> None:
         horizon=args.horizon,
         block_size=args.block_size,
         variant=args.variant,
+        mt_head_hidden=args.mt_head_hidden,
+        experiment_tag=args.experiment_tag,
     )
 
 

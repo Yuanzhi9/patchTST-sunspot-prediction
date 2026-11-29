@@ -1,0 +1,156 @@
+Namespace(is_training=1, model_id='sunspot', model='PatchTSTEventOnly', root_path='./PatchTST_supervised/dataset/', data_path='sunspot_with_cycle_monthly_2026-10.csv', event_labels='analysis/pr24_multitask_extrema/v0_labels/raw_target_SC22/event_labels_all_windows.csv', event_target_kind='raw', features='MS', target='ssn', freq='m', target_transform='', cv_file='configs/chrono_target_SC22_raw.json', cv_fold=1, seq_len=132, label_len=48, pred_len=24, enc_in=3, dec_in=5, c_out=1, d_model=128, n_heads=8, e_layers=2, d_layers=1, d_ff=2048, moving_avg=25, factor=1, distil=True, dropout=0.2, fc_dropout=0.2, head_dropout=0.0, patch_len=36, stride=18, padding_patch='end', revin=1, affine=0, subtract_last=0, decomposition=0, kernel_size=25, individual=0, embed_type=0, embed='timeF', activation='gelu', output_attention=False, do_predict=False, num_workers=0, itr=1, train_epochs=50, batch_size=32, train_window_limit=0, patience=100, learning_rate=0.0003, loss='mse', wmse_alpha=1.0, lradj='type3', pct_start=0.3, use_amp=False, random_seed=2020, des='B26M-STAGE1-RAW-TSC22', checkpoints='./checkpoints/', results_root='./results', config_root='./configs', stage1_head_hidden=64, use_gpu=True, gpu=0, use_multi_gpu=False, devices='0', event_layout='stage1')
+config: configs/B26M-STAGE1-RAW-TSC22_stage1_F1_seed2020_20261129_071656.json
+setting: stage1_event_ftMS_sl132_pl24_dm128_nh8_el2_df2048_p36_s18_etraw_hh64_B26M-STAGE1-RAW-TSC22_F1_seed2020
+Use GPU: cuda:0
+start stage1 event training: fold=1 train_windows=2560 val_windows=109
+Validation loss decreased (inf --> 2.796208).  Saving model ...
+Epoch: 1, Steps: 80 | Train: 3.2684496 Val: 2.7962078 | 2.707s
+Updating learning rate to 0.0003
+Validation loss decreased (2.796208 --> 1.026985).  Saving model ...
+Epoch: 2, Steps: 80 | Train: 1.6692559 Val: 1.0269849 | 2.020s
+Updating learning rate to 0.0003
+Validation loss decreased (1.026985 --> 0.733441).  Saving model ...
+Epoch: 3, Steps: 80 | Train: 1.3539996 Val: 0.7334408 | 1.996s
+Updating learning rate to 0.0003
+EarlyStopping counter: 1 out of 100
+Epoch: 4, Steps: 80 | Train: 1.1746235 Val: 0.8916075 | 2.011s
+Updating learning rate to 0.00027
+EarlyStopping counter: 2 out of 100
+Epoch: 5, Steps: 80 | Train: 1.0592735 Val: 0.7348146 | 2.061s
+Updating learning rate to 0.000243
+Validation loss decreased (0.733441 --> 0.532716).  Saving model ...
+Epoch: 6, Steps: 80 | Train: 0.9783519 Val: 0.5327158 | 1.842s
+Updating learning rate to 0.0002187
+EarlyStopping counter: 1 out of 100
+Epoch: 7, Steps: 80 | Train: 0.9064546 Val: 0.8482933 | 1.853s
+Updating learning rate to 0.00019683
+EarlyStopping counter: 2 out of 100
+Epoch: 8, Steps: 80 | Train: 0.8657802 Val: 1.0366230 | 1.873s
+Updating learning rate to 0.000177147
+EarlyStopping counter: 3 out of 100
+Epoch: 9, Steps: 80 | Train: 0.8427334 Val: 0.9491145 | 1.869s
+Updating learning rate to 0.0001594323
+EarlyStopping counter: 4 out of 100
+Epoch: 10, Steps: 80 | Train: 0.8339866 Val: 0.9137314 | 1.607s
+Updating learning rate to 0.00014348907
+EarlyStopping counter: 5 out of 100
+Epoch: 11, Steps: 80 | Train: 0.8040190 Val: 1.0708114 | 1.301s
+Updating learning rate to 0.00012914016300000003
+EarlyStopping counter: 6 out of 100
+Epoch: 12, Steps: 80 | Train: 0.7855985 Val: 0.9423144 | 1.584s
+Updating learning rate to 0.00011622614670000002
+EarlyStopping counter: 7 out of 100
+Epoch: 13, Steps: 80 | Train: 0.7756643 Val: 0.9454112 | 1.602s
+Updating learning rate to 0.00010460353203000003
+EarlyStopping counter: 8 out of 100
+Epoch: 14, Steps: 80 | Train: 0.7824732 Val: 1.0185344 | 1.603s
+Updating learning rate to 9.414317882700001e-05
+EarlyStopping counter: 9 out of 100
+Epoch: 15, Steps: 80 | Train: 0.7722312 Val: 1.0489913 | 1.517s
+Updating learning rate to 8.472886094430003e-05
+EarlyStopping counter: 10 out of 100
+Epoch: 16, Steps: 80 | Train: 0.7521908 Val: 0.9452757 | 1.999s
+Updating learning rate to 7.625597484987001e-05
+EarlyStopping counter: 11 out of 100
+Epoch: 17, Steps: 80 | Train: 0.7370737 Val: 1.0233682 | 2.007s
+Updating learning rate to 6.863037736488302e-05
+EarlyStopping counter: 12 out of 100
+Epoch: 18, Steps: 80 | Train: 0.7381112 Val: 1.0158736 | 1.953s
+Updating learning rate to 6.176733962839471e-05
+EarlyStopping counter: 13 out of 100
+Epoch: 19, Steps: 80 | Train: 0.7270859 Val: 0.9879995 | 1.989s
+Updating learning rate to 5.559060566555524e-05
+EarlyStopping counter: 14 out of 100
+Epoch: 20, Steps: 80 | Train: 0.7244844 Val: 1.1411949 | 2.021s
+Updating learning rate to 5.003154509899973e-05
+EarlyStopping counter: 15 out of 100
+Epoch: 21, Steps: 80 | Train: 0.7220829 Val: 0.9582092 | 2.017s
+Updating learning rate to 4.502839058909975e-05
+EarlyStopping counter: 16 out of 100
+Epoch: 22, Steps: 80 | Train: 0.7159474 Val: 1.0662504 | 1.986s
+Updating learning rate to 4.052555153018978e-05
+EarlyStopping counter: 17 out of 100
+Epoch: 23, Steps: 80 | Train: 0.7222069 Val: 1.0165610 | 2.018s
+Updating learning rate to 3.64729963771708e-05
+EarlyStopping counter: 18 out of 100
+Epoch: 24, Steps: 80 | Train: 0.7054310 Val: 1.0774830 | 2.008s
+Updating learning rate to 3.282569673945372e-05
+EarlyStopping counter: 19 out of 100
+Epoch: 25, Steps: 80 | Train: 0.6974635 Val: 1.0963839 | 2.054s
+Updating learning rate to 2.954312706550835e-05
+EarlyStopping counter: 20 out of 100
+Epoch: 26, Steps: 80 | Train: 0.6966917 Val: 0.9878436 | 1.988s
+Updating learning rate to 2.6588814358957517e-05
+EarlyStopping counter: 21 out of 100
+Epoch: 27, Steps: 80 | Train: 0.7001051 Val: 1.0067155 | 1.964s
+Updating learning rate to 2.3929932923061764e-05
+EarlyStopping counter: 22 out of 100
+Epoch: 28, Steps: 80 | Train: 0.6871421 Val: 1.0384587 | 2.017s
+Updating learning rate to 2.1536939630755587e-05
+EarlyStopping counter: 23 out of 100
+Epoch: 29, Steps: 80 | Train: 0.7079766 Val: 1.0708952 | 1.999s
+Updating learning rate to 1.938324566768003e-05
+EarlyStopping counter: 24 out of 100
+Epoch: 30, Steps: 80 | Train: 0.6999724 Val: 1.0267756 | 2.023s
+Updating learning rate to 1.7444921100912026e-05
+EarlyStopping counter: 25 out of 100
+Epoch: 31, Steps: 80 | Train: 0.6943835 Val: 1.0459509 | 2.025s
+Updating learning rate to 1.5700428990820825e-05
+EarlyStopping counter: 26 out of 100
+Epoch: 32, Steps: 80 | Train: 0.6929475 Val: 1.0370387 | 1.990s
+Updating learning rate to 1.4130386091738745e-05
+EarlyStopping counter: 27 out of 100
+Epoch: 33, Steps: 80 | Train: 0.6819901 Val: 1.0085290 | 2.053s
+Updating learning rate to 1.271734748256487e-05
+EarlyStopping counter: 28 out of 100
+Epoch: 34, Steps: 80 | Train: 0.6800488 Val: 1.1090634 | 1.969s
+Updating learning rate to 1.1445612734308383e-05
+EarlyStopping counter: 29 out of 100
+Epoch: 35, Steps: 80 | Train: 0.6804309 Val: 1.0674814 | 2.028s
+Updating learning rate to 1.0301051460877545e-05
+EarlyStopping counter: 30 out of 100
+Epoch: 36, Steps: 80 | Train: 0.6864526 Val: 1.0603184 | 2.058s
+Updating learning rate to 9.27094631478979e-06
+EarlyStopping counter: 31 out of 100
+Epoch: 37, Steps: 80 | Train: 0.6835806 Val: 1.0512066 | 1.989s
+Updating learning rate to 8.343851683310812e-06
+EarlyStopping counter: 32 out of 100
+Epoch: 38, Steps: 80 | Train: 0.6820128 Val: 1.1023414 | 1.996s
+Updating learning rate to 7.50946651497973e-06
+EarlyStopping counter: 33 out of 100
+Epoch: 39, Steps: 80 | Train: 0.6792342 Val: 1.0728515 | 2.025s
+Updating learning rate to 6.758519863481758e-06
+EarlyStopping counter: 34 out of 100
+Epoch: 40, Steps: 80 | Train: 0.6762066 Val: 0.9876978 | 2.020s
+Updating learning rate to 6.082667877133582e-06
+EarlyStopping counter: 35 out of 100
+Epoch: 41, Steps: 80 | Train: 0.6765163 Val: 1.0606981 | 2.001s
+Updating learning rate to 5.4744010894202246e-06
+EarlyStopping counter: 36 out of 100
+Epoch: 42, Steps: 80 | Train: 0.6734930 Val: 1.0482919 | 1.972s
+Updating learning rate to 4.926960980478202e-06
+EarlyStopping counter: 37 out of 100
+Epoch: 43, Steps: 80 | Train: 0.6751446 Val: 1.1136808 | 1.846s
+Updating learning rate to 4.434264882430382e-06
+EarlyStopping counter: 38 out of 100
+Epoch: 44, Steps: 80 | Train: 0.6802449 Val: 1.0773977 | 1.895s
+Updating learning rate to 3.9908383941873435e-06
+EarlyStopping counter: 39 out of 100
+Epoch: 45, Steps: 80 | Train: 0.6802545 Val: 1.0412801 | 1.725s
+Updating learning rate to 3.5917545547686093e-06
+EarlyStopping counter: 40 out of 100
+Epoch: 46, Steps: 80 | Train: 0.6797612 Val: 1.0448985 | 1.760s
+Updating learning rate to 3.2325790992917485e-06
+EarlyStopping counter: 41 out of 100
+Epoch: 47, Steps: 80 | Train: 0.6793640 Val: 1.0470303 | 1.870s
+Updating learning rate to 2.9093211893625737e-06
+EarlyStopping counter: 42 out of 100
+Epoch: 48, Steps: 80 | Train: 0.6789612 Val: 1.0731494 | 1.882s
+Updating learning rate to 2.6183890704263165e-06
+EarlyStopping counter: 43 out of 100
+Epoch: 49, Steps: 80 | Train: 0.6711562 Val: 1.0521111 | 1.961s
+Updating learning rate to 2.356550163383685e-06
+EarlyStopping counter: 44 out of 100
+Epoch: 50, Steps: 80 | Train: 0.6687648 Val: 1.0368612 | 2.018s
+Updating learning rate to 2.1208951470453164e-06
+[AI 2026-10-10] checkpoint 含非张量对象（UnpicklingError），按项目自身产物处理，使用 weights_only=False 加载：full_checkpoint.pth
