@@ -50,6 +50,7 @@
 | **PR24-MTV3-FUTURE** | 11.29 | Stage 10 | V3 MLP-256 raw/13m 全历史重训与真实未来预测 | raw origin 2026-10；13m origin 2026-04；168 月；五 seed；10 runs | raw 谷4.94@2030-09、峰137.27@2034-11；13m 谷1.97@2030-08、峰165.51@2034-02 | — | — | 条件未来情景；无 SC26 真值，不据此选主配置 | `EXPERIMENT_B26M-PR24-MULTITASK-V3-FUTURE_2026-11-29.md` | ✅ |
 | **EVENT2STAGE-STAGE1** | 11.29 | Stage 10 | 两步走 Stage 1 纯事件模型完整 CV5 + chrono | 四项事件头；无曲线头；raw/13m；五 seed；50 CV5 + 30 chrono | 峰时较中位数 -26.1%/-26.6%；谷时 -38.6%/-40.3% | — | — | 峰时/谷时最稳；峰幅跨周期不稳定；谷幅周期依赖 | `EXPERIMENT_B26M-EVENT2STAGE-STAGE1_2026-11-29.md` | ✅ |
 | **EVENT2STAGE-STAGE2** | 11.29 | Stage 10 | 预测事件条件化曲线修正 + 低维学习残差 screen | OOF 预测事件；raw/13m；五 seed；CV5 folds1–5 + SC21/22/24 | S2 time+soft amp：raw/13m CV5 Full -0.22%/-0.89%；chrono -0.52%/-1.65% | — | — | 峰区条件性改善；学习残差谷区退化；不设默认配置 | `EXPERIMENT_B26M-EVENT2STAGE-STAGE2_2026-11-29.md` | ✅ |
+| **EVENT2STAGE-FUTURE** | 11.29 | Stage 10 | 全历史 Stage 1 五 seed 重训 + Stage 2 真实未来 | raw origin 2026-10；13m origin 2026-04；block24 ×7=168；10 runs | base→两步走峰：raw 128.21→142.07；13m 146.07→154.96 | — | — | 峰修正在 5/5 seed 启用；谷事件分布外，0/5 seed 启用；未来无真值 | `EXPERIMENT_B26M-EVENT2STAGE-FUTURE_2026-11-29.md` | ✅ |
 | **PLAN-RMSE-BLIND** | 11.29 | Stage 10 | 计划统一 RMSE、R 系列对照和严格固定快照盲测 | 候选清单；逐周期/分 horizon；R1A/R1B/Stage1/Stage2；文献口径表 | — | — | — | 后续执行，不作为已完成的“更优”证据 | `project_docs/PLAN_2026-11-29_rmse_blindtest_rseries.md` | 无训练 |
 | **CLAIM-EVIDENCE-SURVEY** | 11.29 | Stage 10 | 使用 deep-research 整理“效果更好”的文献依据与审稿材料 | 20 篇核验文献；项目 V0–V3、Stage 1、未来预测证据审计 | — | — | — | 当前可写条件性机制改善，不能写相对文献全面领先 | `project_docs/ANALYSIS_2026-11-29_claiming_improvement_evidence_plan.md` | 无训练 |
 | **R1B-NEXT** | 11.24 | Stage 10 | 防泄漏审计 + W0 Ridge/RF 对称对照 | raw/13m；SC19–24；log/raw/ratio；seeds2019–2023 | raw 最低 38.72；13m 最低 34.45 | — | — | 审计待定性；不设主口径；平均改善与单周期崩坏并存 | `EXPERIMENT_B26M-R1B-NEXT_2026-11-24.md` | 无训练 |
@@ -1621,6 +1622,21 @@ SC21/22/24 × 五 seed 的 chrono 完成。
 `analysis/pr24_stage2_event_chrono/audit.json`、
 `analysis/pr24_stage2_residual_screen/audit.json`、
 `analysis/pr24_stage2_residual_chrono/audit.json`。
+
+### 两步走真实未来预测（2026-11-29）
+
+全历史重新训练 raw/13m 的 Stage 1 事件模型各五 seed，再从最新端点生成
+168 月未来曲线。Stage 2 的峰修正在 raw/13m 五 seed 全部启用；谷事件因
+预测约 2037 年进入官方极小期且谷幅约 306–393 SSN，超出历史官方极小期
+范围，被安全门全部回退。
+
+五 seed 中位最终峰：
+
+- raw base `2034-08 / 128.21`，两步走 `2035-02 / 142.07`；
+- 13m base `2034-09 / 146.07`，两步走 `2035-02 / 154.96`。
+
+证据：`EXPERIMENT_B26M-EVENT2STAGE-FUTURE_2026-11-29.md`、
+`analysis/pr24_event2stage_future/audit.json`。
 
 ### “效果更好”的证据与文献边界（2026-11-29）
 
