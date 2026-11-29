@@ -17,6 +17,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 FUTURE = ROOT / "analysis/pr24_multitask_future_v3_mlp256_candidates"
 V0_FUTURE = ROOT / "analysis/pr24_multitask_future_v0_candidates"
+V0_OUT = ROOT / "analysis/pr24_multitask_v0_future"
 OUT = ROOT / "analysis/pr24_multitask_v3_mlp256_future"
 SEEDS = (2019, 2020, 2021, 2022, 2023)
 TRACKS = {
@@ -250,6 +251,12 @@ def plot_v0_comparison(track: str, band: pd.DataFrame) -> None:
     recent = observed[observed["date"] >= origin - pd.DateOffset(years=15)]
     v0_path = V0_FUTURE / f"{track}_all4/forecast_seed_band.csv"
     v0 = pd.read_csv(v0_path, parse_dates=["date"])
+    v0_extrema = pd.read_csv(V0_OUT / "future_extrema_aggregate.csv")
+    v0_extrema = v0_extrema.loc[
+        (v0_extrema["track"] == track) & (v0_extrema["variant"] == "all4")
+    ].iloc[0]
+    v3_extrema = pd.read_csv(OUT / "future_extrema_aggregate.csv")
+    v3_extrema = v3_extrema.loc[v3_extrema["track"] == track].iloc[0]
     fig, ax = plt.subplots(figsize=(9.6, 5.2))
     ax.plot(recent["date"], recent["ssn"], color="black", lw=1.35, label="Observed")
     ax.plot(v0["date"], v0["median"], color="#0072B2", lw=1.8, label="V0 linear all4 median")
@@ -260,6 +267,49 @@ def plot_v0_comparison(track: str, band: pd.DataFrame) -> None:
         lw=1.8,
         label="V3 MLP-256 all4 median",
     )
+    y_values = np.concatenate(
+        [
+            recent["ssn"].to_numpy(dtype=float),
+            v0["median"].to_numpy(dtype=float),
+            band["median"].to_numpy(dtype=float),
+        ]
+    )
+    ax.set_ylim(
+        min(-5.0, float(np.nanmin(y_values)) - 5.0),
+        float(np.nanmax(y_values)) * 1.15,
+    )
+    annotations = (
+        (
+            "V0",
+            v0_extrema,
+            "#0072B2",
+            {"trough": (-32, 22), "peak": (12, 10)},
+        ),
+        (
+            "V3",
+            v3_extrema,
+            "#D55E00",
+            {"trough": (16, 30), "peak": (-12, 18)},
+        ),
+    )
+    for label, row, color, offsets in annotations:
+        for kind, date_column, value_column in (
+            ("trough", "trough_date_median", "trough_value_median"),
+            ("peak", "peak_date_median", "peak_value_median"),
+        ):
+            date = pd.Timestamp(f"{row[date_column]}-01")
+            value = float(row[value_column])
+            ax.scatter(date, value, color=color, s=32, zorder=7)
+            ax.annotate(
+                f"{label} {'T' if kind == 'trough' else 'P'}",
+                (date, value),
+                xytext=offsets[kind],
+                textcoords="offset points",
+                fontsize=7.8,
+                fontweight="bold",
+                color=color,
+                ha="left" if offsets[kind][0] >= 0 else "right",
+            )
     configure_axis(ax, TRACKS[track]["ylabel"])
     ax.set_title(
         f"PR24 real future comparison - {TRACKS[track]['label']} | "
@@ -268,7 +318,35 @@ def plot_v0_comparison(track: str, band: pd.DataFrame) -> None:
         fontsize=11,
         fontweight="bold",
     )
-    ax.legend(frameon=False, fontsize=7.5, loc="upper right")
+    ax.legend(
+        frameon=False,
+        fontsize=7.5,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.18),
+        ncol=3,
+        borderaxespad=0,
+    )
+    extrema_summary = (
+        "Five-seed median extrema\n"
+        "          Trough                 Peak\n"
+        f"V0   {v0_extrema['trough_date_median']} / "
+        f"{float(v0_extrema['trough_value_median']):.1f}       "
+        f"{v0_extrema['peak_date_median']} / "
+        f"{float(v0_extrema['peak_value_median']):.1f}\n"
+        f"V3   {v3_extrema['trough_date_median']} / "
+        f"{float(v3_extrema['trough_value_median']):.1f}       "
+        f"{v3_extrema['peak_date_median']} / "
+        f"{float(v3_extrema['peak_value_median']):.1f}"
+    )
+    fig.text(
+        0.5,
+        0.022,
+        extrema_summary,
+        ha="center",
+        va="bottom",
+        fontsize=7.2,
+        family="monospace",
+    )
     fig.text(
         0.01,
         0.01,
@@ -277,7 +355,7 @@ def plot_v0_comparison(track: str, band: pd.DataFrame) -> None:
         color="#555555",
         ha="left",
     )
-    fig.tight_layout(rect=(0, 0.035, 1, 1))
+    fig.tight_layout(rect=(0, 0.20, 1, 1))
     save_figure(
         fig,
         OUT

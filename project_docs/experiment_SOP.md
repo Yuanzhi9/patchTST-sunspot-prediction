@@ -75,6 +75,8 @@
 | 54 | Stage 1 首次评估的目录 glob 多拼了一次 `_stage1`，训练结果完整但评估找不到目录 | 把 config 的 `_stage1` 命名段误用于 result 目录 | 训练/评估/汇总分别核对真实命名；评估失败先验证 result 完整性，修正 glob 后复用有效 checkpoint |
 | 55 | Stage 1 chrono 完成后用固定目录深度统计得到 `28/30`，一度误报缺项 | 固定 `find -mindepth/-maxdepth` 层级与嵌套目录不一致，且初次校验 config glob 漏了 `_stage1` | 完整性以 `track × target × seed` 矩阵逐项核对 result/config/eval 为准，禁止用固定深度目录总数代替 |
 | 56 | V3 13m 未来预测图的峰时标注与右上图例重叠，曲线和文字不可读 | 峰位靠近绘图区右上方，图例使用固定 `upper right` | 峰谷注记图不能把图例放入数据高密度区域；优先把图例移到坐标区下方并横排，重画后必须逐张目视检查 |
+| 57 | Stage 2 screen 首次运行找不到 raw base，汇总直接中止 | 两个 base 路径 glob 少了 `results/` 前缀，却与 Stage1/all4 的完整 glob 混用 | result 路径 helper 必须统一相对仓库根目录；找不到时报告实际 glob 和候选目录数，禁止继续生成空汇总 |
+| 58 | Stage 2 chrono 差异图因复用 screen 模块的全局 `OUT`，被错误写到 CV5 目录 | helper 使用模块级输出目录，调用方没有显式传目录 | 可复用绘图函数必须显式传 `output_dir`；跨 split 产物先校验父目录，错误文件移入隔离区，不放正式目录 |
 
 ---
 
