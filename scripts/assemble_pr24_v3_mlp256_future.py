@@ -220,7 +220,14 @@ def plot_future(
         fontsize=11,
         fontweight="bold",
     )
-    ax.legend(frameon=False, fontsize=7.5, loc="upper right")
+    ax.legend(
+        frameon=False,
+        fontsize=7.5,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.16),
+        ncol=3,
+        borderaxespad=0,
+    )
     fig.text(
         0.01,
         0.01,
@@ -230,7 +237,7 @@ def plot_future(
         color="#555555",
         ha="left",
     )
-    fig.tight_layout(rect=(0, 0.035, 1, 1))
+    fig.tight_layout(rect=(0, 0.10, 1, 1))
     save_figure(
         fig,
         OUT / f"real_future_{track}_V3_MLP256_origin{TRACKS[track]['origin']}",

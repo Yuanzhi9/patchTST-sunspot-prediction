@@ -74,6 +74,7 @@
 | 53 | 早期 screen 审计在后续扩到 fold5 后仍用 `F*` 通配符统计，把 5 个完整目录误判成与 4-fold screen 冲突 | screen 汇总未按预登记 fold 精确枚举 | screen 审计必须逐 fold 显式选择 `F1–F4`，不能因后续全量文件增加而改变原 screen 分母 |
 | 54 | Stage 1 首次评估的目录 glob 多拼了一次 `_stage1`，训练结果完整但评估找不到目录 | 把 config 的 `_stage1` 命名段误用于 result 目录 | 训练/评估/汇总分别核对真实命名；评估失败先验证 result 完整性，修正 glob 后复用有效 checkpoint |
 | 55 | Stage 1 chrono 完成后用固定目录深度统计得到 `28/30`，一度误报缺项 | 固定 `find -mindepth/-maxdepth` 层级与嵌套目录不一致，且初次校验 config glob 漏了 `_stage1` | 完整性以 `track × target × seed` 矩阵逐项核对 result/config/eval 为准，禁止用固定深度目录总数代替 |
+| 56 | V3 13m 未来预测图的峰时标注与右上图例重叠，曲线和文字不可读 | 峰位靠近绘图区右上方，图例使用固定 `upper right` | 峰谷注记图不能把图例放入数据高密度区域；优先把图例移到坐标区下方并横排，重画后必须逐张目视检查 |
 
 ---
 
