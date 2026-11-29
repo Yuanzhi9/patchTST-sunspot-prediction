@@ -138,11 +138,15 @@ def main() -> None:
         seeds=("seed", "nunique"),
         baseline_mae=("baseline_mae", "mean"),
         learned_mae=("learned_mae", "mean"),
-        learned_delta_pct=("learned_delta_pct", "mean"),
         oracle_mae=("oracle_mae", "mean"),
-        oracle_delta_pct=("oracle_delta_pct", "mean"),
         learned_winning_seeds=("learned_mae", "size"),
     )
+    aggregate["learned_delta_pct"] = (
+        aggregate["learned_mae"] / aggregate["baseline_mae"] - 1
+    ) * 100
+    aggregate["oracle_delta_pct"] = (
+        aggregate["oracle_mae"] / aggregate["baseline_mae"] - 1
+    ) * 100
     baseline_by_key = result[
         [
             "track",

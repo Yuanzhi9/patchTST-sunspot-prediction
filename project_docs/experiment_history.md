@@ -1515,7 +1515,7 @@ chrono 为混合结果：raw SC22 recursive 改善 10.53%，13m SC21/22 recursiv
 
 V1-B 用 leave-one-target-cycle-out RandomForest 学习 V1-A 残差门控。
 240 条逐 seed 结果、48 个组中 27 组优于 baseline，oracle gate 可改善
-43 组。raw SC21 的 Ridge/baseline 组改善 18.84%，13m SC22 改善 15.02%。
+43 组。raw SC21 的 Ridge/baseline 组改善 18.84%，13m SC22 改善 16.98%。
 该结果仍是 post-hoc，且依赖 R1B forecast-origin 待审问题；不选主配置。
 
 首次汇总因 `groupby` 后直接 `assign` 失败，已修正并完整重跑。

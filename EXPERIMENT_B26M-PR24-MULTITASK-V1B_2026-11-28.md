@@ -33,7 +33,7 @@ oracle gate would improve groups = 43/48
 |---|---|---|---|---:|---:|---:|
 | raw | SC21 | base | Ridge/baseline | -18.84% | -23.63% | 5/5 |
 | raw | SC21 | all4 | Ridge/baseline | -18.11% | -22.72% | 5/5 |
-| 13m | SC22 | base | Ridge/baseline | -15.02% | -20.68% | 4/5 |
+| 13m | SC22 | base | Ridge/baseline | -16.98% | -20.68% | 4/5 |
 | 13m | SC22 | all4 | Ridge/baseline | -12.50% | -12.98% | 5/5 |
 | raw | SC22 | all4 | Ridge/baseline | -6.98% | -6.98% | 5/5 |
 
