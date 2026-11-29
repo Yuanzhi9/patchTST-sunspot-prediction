@@ -46,6 +46,7 @@
 | **PR24-MTV4** | 11.28 | Stage 10 | PR132 base/all4 双轨五 seed + chrono | pred_len132；CV5 100 + chrono 60 | raw base/all4 44.064/45.584；13m 44.512/46.111 | — | — | all4 无稳定胜出；chrono 混合 | `EXPERIMENT_B26M-PR24-MULTITASK-V4_2026-11-28.md` | ✅ |
 | **PR24-MTV5** | 11.28 | Stage 10 | 选择性部署门 | V1-A；双峰/R1B支持/事件对齐/模板误差 | enabled rate 15.83%；仅 SC21 启用 | — | — | SC22/24 stable-double 全部回退 baseline；收益有限 | `EXPERIMENT_B26M-PR24-MULTITASK-V5-SELECTIVE_2026-11-28.md` | 无训练 |
 | **PR24-MTV3-GRAD** | 11.28 | Stage 10 | PCGrad 与 GradNorm-style 代理筛选 | raw；seed2021；fold1–4；all4+四辅助任务 | PCGrad Full/Block -0.24/-0.90%；GradNorm proxy +2.50/+0.27% | — | — | 两者周期长度均过界；不扩五 seed | `EXPERIMENT_B26M-PR24-MULTITASK-V3-GRAD_2026-11-28.md` | ✅ |
+| **PR24-MTV-SERIES-IMPROVE** | 11.29 | Stage 10 | 汇总 V 系列代表性局部改善并出独立曲线图 | 11 个配对候选；12 张 PNG/PDF | V4 13m SC24 -19.85%；V1B raw SC21 -18.84%；V3 raw SC22 -11.10% | — | — | 均为局部机制证据，不是全局模型排名 | `ANALYSIS_2026-11-29_vseries_improvement_curves.md` | 无训练 |
 | **R1B-NEXT** | 11.24 | Stage 10 | 防泄漏审计 + W0 Ridge/RF 对称对照 | raw/13m；SC19–24；log/raw/ratio；seeds2019–2023 | raw 最低 38.72；13m 最低 34.45 | — | — | 审计待定性；不设主口径；平均改善与单周期崩坏并存 | `EXPERIMENT_B26M-R1B-NEXT_2026-11-24.md` | 无训练 |
 | **R1B-MULTI** | 11.23 | Stage 10 | 周期级峰幅 raw/13m 双轨扩周期 | 24 周期 LOOCV；目标 19–24 顺序扩测；W0/W1/W1-AA-control/W2-AA | raw W0-RF 44.70；13m 38.63 | — | — | W0 优于中位数；W1/aa 无稳定增量；RF 保留候选 | `EXPERIMENT_B26M-R1B-MULTICYCLE_2026-11-23.md` | 无训练 |
 | **DOUBLE-PEAK-AUDIT** | 11.23 | Stage 10 | 双峰标签稳定性审计 | 24 周期；raw/13/17/21m × prominence 3/5/10 | — | — | — | 9 stable double、1 single、14 ambiguous；禁止硬分类 | `EXPERIMENT_B26M-DOUBLE-PEAK-AUDIT_2026-11-23.md` | 无训练 |
@@ -1554,3 +1555,17 @@ PCGrad 在 raw seed2021/fold1–4 的 Full/Block24 改善
 GradNorm-style proxy 的曲线和周期长度均未过门。两者均不扩五 seed。
 
 证据：`EXPERIMENT_B26M-PR24-MULTITASK-V3-GRAD_2026-11-28.md`。
+
+### V 系列代表性改善曲线汇总（2026-11-29）
+
+从 V1-B、V2-full、V3-full、V4-full、V5 中按“同 track、同 target、
+同 method”的配对 MAE 选取 11 个代表性改善案例，生成 11 张独立曲线图
+和 1 张总排名图。图内同时标出原始 MAE、优化 MAE、变化百分比、
+五 seed 范围与真实曲线。
+
+最大局部改善为 V4 13m SC24 direct-cycle `-19.85%`、V1-B raw SC21
+post-hoc learned gate `-18.84%`、V1-B 13m SC22 `-16.98%`。
+这些均不是全局主配置的胜出证据。
+
+证据：`ANALYSIS_2026-11-29_vseries_improvement_curves.md`、
+`analysis/pr24_multitask_v_series_improvements/`。

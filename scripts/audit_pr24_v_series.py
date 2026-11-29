@@ -21,6 +21,7 @@ AUDITS = {
     "V4_screen": ROOT / "analysis/pr24_multitask_v4_p132/audit.json",
     "V4_full": ROOT / "analysis/pr24_multitask_v4_full/audit.json",
     "V5": ROOT / "analysis/pr24_multitask_v5_selective/final_audit.json",
+    "improvement_curves": ROOT / "analysis/pr24_multitask_v_series_improvements/audit.json",
 }
 
 
