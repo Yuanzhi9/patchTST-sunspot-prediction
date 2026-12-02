@@ -1,5 +1,9 @@
 # B26M PR24 V3 MLP-256 真实未来预测
 
+> **BASE 错误（事后审计）**：本页未来曲线沿用缺失 `model.eval()` 的递归
+> 推理入口，Dropout 在推理时仍开启。V3 checkpoint 和训练历史有效，但本页
+> 未来峰谷只保留为历史证据；正式图件改用 eval-mode 重建结果。
+>
 > 日期：2026-11-29  
 > 分支：`exp/pr24-multitask-extrema`  
 > 性质：V3 exploratory candidate 的全历史重训与真实未来外推  

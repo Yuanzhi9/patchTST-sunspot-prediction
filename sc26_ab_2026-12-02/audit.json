@@ -1,0 +1,386 @@
+{
+  "status": "PASS",
+  "experiment_id": "B26M-SC26-AB",
+  "date": "2026-12-02",
+  "origin": "2026-10",
+  "seeds": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023
+  ],
+  "variant_definition": {
+    "A": [
+      "current_peak_raw",
+      "previous_peak_raw",
+      "decline_pct_24m",
+      "cycle_parity",
+      "previous_cycle_length"
+    ],
+    "B": [
+      "current_peak_raw",
+      "previous_peak_raw",
+      "decline_pct_24m_raw",
+      "cycle_parity",
+      "previous_cycle_length"
+    ]
+  },
+  "v0_runs": 5,
+  "v0_configs": 5,
+  "v0_checkpoints": 5,
+  "forecast_rows_per_curve": 168,
+  "raw_extrema_smoothing": "none",
+  "future_truth_available": false,
+  "target_blindness_checks": [
+    {
+      "check": "target_blindness",
+      "variant": "A",
+      "mode": "mask",
+      "baseline": 212.58506557993763,
+      "candidate": 212.58506557993763,
+      "difference": 0.0,
+      "passed": true
+    },
+    {
+      "check": "target_blindness",
+      "variant": "A",
+      "mode": "perturb_zero",
+      "baseline": 212.58506557993763,
+      "candidate": 212.58506557993763,
+      "difference": 0.0,
+      "passed": true
+    },
+    {
+      "check": "target_blindness",
+      "variant": "A",
+      "mode": "perturb_high",
+      "baseline": 212.58506557993763,
+      "candidate": 212.58506557993763,
+      "difference": 0.0,
+      "passed": true
+    },
+    {
+      "check": "target_blindness",
+      "variant": "B",
+      "mode": "mask",
+      "baseline": 219.01956917395415,
+      "candidate": 219.01956917395415,
+      "difference": 0.0,
+      "passed": true
+    },
+    {
+      "check": "target_blindness",
+      "variant": "B",
+      "mode": "perturb_zero",
+      "baseline": 219.01956917395415,
+      "candidate": 219.01956917395415,
+      "difference": 0.0,
+      "passed": true
+    },
+    {
+      "check": "target_blindness",
+      "variant": "B",
+      "mode": "perturb_high",
+      "baseline": 219.01956917395415,
+      "candidate": 219.01956917395415,
+      "difference": 0.0,
+      "passed": true
+    }
+  ],
+  "truncation_checks": [
+    {
+      "check": "truncation",
+      "variant": "A",
+      "target_cycle": 24,
+      "origin": "2004-03",
+      "baseline": 177.93585621004092,
+      "candidate": 177.93585621004092,
+      "difference": 0.0,
+      "passed": true
+    },
+    {
+      "check": "truncation",
+      "variant": "B",
+      "target_cycle": 24,
+      "origin": "2004-03",
+      "baseline": 204.48868275183665,
+      "candidate": 204.48868275183665,
+      "difference": 0.0,
+      "passed": true
+    },
+    {
+      "check": "truncation",
+      "variant": "A",
+      "target_cycle": 25,
+      "origin": "2016-04",
+      "baseline": 210.60873735873702,
+      "candidate": 210.60873735873702,
+      "difference": 0.0,
+      "passed": true
+    },
+    {
+      "check": "truncation",
+      "variant": "B",
+      "target_cycle": 25,
+      "origin": "2016-04",
+      "baseline": 232.9239973476339,
+      "candidate": 232.9239973476339,
+      "difference": 0.0,
+      "passed": true
+    },
+    {
+      "check": "truncation",
+      "variant": "A",
+      "target_cycle": 26,
+      "origin": "2026-10",
+      "baseline": 212.58506557993763,
+      "candidate": 212.58506557993763,
+      "difference": 0.0,
+      "passed": true
+    },
+    {
+      "check": "truncation",
+      "variant": "B",
+      "target_cycle": 26,
+      "origin": "2026-10",
+      "baseline": 219.01956917395415,
+      "candidate": 219.01956917395415,
+      "difference": 0.0,
+      "passed": true
+    }
+  ],
+  "model_details": {
+    "A": {
+      "features": [
+        "current_peak_raw",
+        "previous_peak_raw",
+        "decline_pct_24m",
+        "cycle_parity",
+        "previous_cycle_length"
+      ],
+      "prediction_sc26": 212.58506557993763,
+      "train_rows": 23,
+      "train_cycles": [
+        2,
+        24
+      ],
+      "latest_train_target_date": "2024-10",
+      "test_features": {
+        "current_peak_raw": 216.0,
+        "previous_peak_raw": 146.1,
+        "decline_pct_24m": 0.4473646069858446,
+        "cycle_parity": 1.0,
+        "previous_cycle_length": 133.0
+      },
+      "scaler_mean": [
+        243.48695652173913,
+        244.90434782608693,
+        0.2477320344096369,
+        0.4782608695652174,
+        132.3913043478261
+      ],
+      "scaler_scale": [
+        72.29551254549277,
+        70.67367432054154,
+        0.1286262305123713,
+        0.49952718665548074,
+        14.965871698300141
+      ],
+      "ridge_coef_standardized": [
+        10.625190708419101,
+        -15.372839449328067,
+        -21.93036942022475,
+        -12.031308752050395,
+        7.941174328961908
+      ],
+      "ridge_intercept_raw": 241.41304347826087
+    },
+    "B": {
+      "features": [
+        "current_peak_raw",
+        "previous_peak_raw",
+        "decline_pct_24m_raw",
+        "cycle_parity",
+        "previous_cycle_length"
+      ],
+      "prediction_sc26": 219.01956917395415,
+      "train_rows": 23,
+      "train_cycles": [
+        2,
+        24
+      ],
+      "latest_train_target_date": "2024-10",
+      "test_features": {
+        "current_peak_raw": 216.0,
+        "previous_peak_raw": 146.1,
+        "decline_pct_24m_raw": 0.788425925925926,
+        "cycle_parity": 1.0,
+        "previous_cycle_length": 133.0
+      },
+      "scaler_mean": [
+        243.48695652173913,
+        244.90434782608693,
+        0.5461697543031356,
+        0.4782608695652174,
+        132.3913043478261
+      ],
+      "scaler_scale": [
+        72.29551254549277,
+        70.67367432054154,
+        0.17726749122558902,
+        0.49952718665548074,
+        14.965871698300141
+      ],
+      "ridge_coef_standardized": [
+        8.623129073211814,
+        -16.63251693132577,
+        -19.33563464594485,
+        -15.5480516506487,
+        7.276629036667938
+      ],
+      "ridge_intercept_raw": 241.41304347826087
+    }
+  },
+  "inputs": {
+    "data": "PatchTST_supervised/dataset/sunspot_with_cycle_monthly_2026-10.csv",
+    "data_sha256": "675f5ab2bc88ef7a92734b8d87d1fbc6f12be587f4f4f9652a6a7b58d4eff69c",
+    "context": "analysis/cycle_context/cycle_context_2026-10.csv",
+    "context_sha256": "de6c1f4b8ce356c8af40db59b32bfea8ae1d730166d7d0d522be4fcfd17019f0"
+  },
+  "predictions": [
+    {
+      "variant": "A",
+      "target_cycle": 24,
+      "context_cycle": 23,
+      "origin_date": "2004-03",
+      "n_train": 21,
+      "latest_train_target_date": "2002-03",
+      "predicted_peak_raw": 177.93585621004092,
+      "true_peak_raw": 146.1,
+      "absolute_error": 31.83585621004093
+    },
+    {
+      "variant": "A",
+      "target_cycle": 25,
+      "context_cycle": 24,
+      "origin_date": "2016-04",
+      "n_train": 22,
+      "latest_train_target_date": "2014-04",
+      "predicted_peak_raw": 210.60873735873702,
+      "true_peak_raw": 216.0,
+      "absolute_error": 5.391262641262983
+    },
+    {
+      "variant": "A",
+      "target_cycle": 26,
+      "context_cycle": 25,
+      "origin_date": "2026-10",
+      "n_train": 23,
+      "latest_train_target_date": "2024-10",
+      "predicted_peak_raw": 212.58506557993763,
+      "true_peak_raw": NaN,
+      "absolute_error": NaN
+    },
+    {
+      "variant": "B",
+      "target_cycle": 24,
+      "context_cycle": 23,
+      "origin_date": "2004-03",
+      "n_train": 21,
+      "latest_train_target_date": "2002-03",
+      "predicted_peak_raw": 204.48868275183665,
+      "true_peak_raw": 146.1,
+      "absolute_error": 58.388682751836654
+    },
+    {
+      "variant": "B",
+      "target_cycle": 25,
+      "context_cycle": 24,
+      "origin_date": "2016-04",
+      "n_train": 22,
+      "latest_train_target_date": "2014-04",
+      "predicted_peak_raw": 232.9239973476339,
+      "true_peak_raw": 216.0,
+      "absolute_error": 16.9239973476339
+    },
+    {
+      "variant": "B",
+      "target_cycle": 26,
+      "context_cycle": 25,
+      "origin_date": "2026-10",
+      "n_train": 23,
+      "latest_train_target_date": "2024-10",
+      "predicted_peak_raw": 219.01956917395415,
+      "true_peak_raw": NaN,
+      "absolute_error": NaN
+    }
+  ],
+  "curve_summary": [
+    {
+      "method": "A_free",
+      "trough_date_median": "2030-08",
+      "trough_value_median": 0.0,
+      "trough_value_min": 0.0,
+      "trough_value_max": 0.0,
+      "peak_date_median": "2035-12",
+      "peak_value_median": 212.58506557993763,
+      "peak_value_min": 212.58506557993763,
+      "peak_value_max": 212.58506557993763,
+      "gate_active_seeds": 0,
+      "seeds": 5
+    },
+    {
+      "method": "A_gated",
+      "trough_date_median": "2030-08",
+      "trough_value_median": 0.0,
+      "trough_value_min": 0.0,
+      "trough_value_max": 0.0,
+      "peak_date_median": "2035-12",
+      "peak_value_median": 105.65934753417967,
+      "peak_value_min": 97.6438980102539,
+      "peak_value_max": 212.58506557993763,
+      "gate_active_seeds": 1,
+      "seeds": 5
+    },
+    {
+      "method": "B_free",
+      "trough_date_median": "2030-08",
+      "trough_value_median": 0.0,
+      "trough_value_min": 0.0,
+      "trough_value_max": 0.0,
+      "peak_date_median": "2035-12",
+      "peak_value_median": 219.01956917395415,
+      "peak_value_min": 219.01956917395415,
+      "peak_value_max": 219.01956917395415,
+      "gate_active_seeds": 0,
+      "seeds": 5
+    },
+    {
+      "method": "B_gated",
+      "trough_date_median": "2030-08",
+      "trough_value_median": 0.0,
+      "trough_value_min": 0.0,
+      "trough_value_max": 0.0,
+      "peak_date_median": "2035-12",
+      "peak_value_median": 105.65934753417967,
+      "peak_value_min": 97.6438980102539,
+      "peak_value_max": 219.01956917395415,
+      "gate_active_seeds": 1,
+      "seeds": 5
+    },
+    {
+      "method": "V0",
+      "trough_date_median": "2030-08",
+      "trough_value_median": 0.0,
+      "trough_value_min": 0.0,
+      "trough_value_max": 0.0,
+      "peak_date_median": "2035-12",
+      "peak_value_median": 102.52010345458984,
+      "peak_value_min": 97.6438980102539,
+      "peak_value_max": 107.1597900390625,
+      "gate_active_seeds": 0,
+      "seeds": 5
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # PatchTST 太阳黑子预测项目 — 项目路线图
 
-> 创建日期：2026-07-23 | 版本 v2.2（2026-11-23 R1B 多周期与双峰审计收口更新）
+> 创建日期：2026-07-23 | 版本 v2.4（2026-12-02 SC26 raw A/B 重训）
 > 定位：项目主控文档。所有任务、阶段、决策记录在此。
 > 旧版研究计划备份：`research-plan_2026-07-17.backup.md`
 > **完整实验时间线**：`project_docs/experiment_history.md`
@@ -30,6 +30,136 @@
 | 文献阅读 | **14 篇精读完成**（2026-08-09）+ 物理参数调研（phys_params_survey.md, 08-15） | 笔记见 `literature/` |
 | 科学问题 | 定位"可行性边界研究"；峰值压制与任务权重/外推有关；Scaler 单独致因证据不足，RevIN 已排除 | `project_docs/REPORT_2026-11-21_PR24_nonnegative_baseline.md` |
 | 导师沟通 | **2026-08-14 已汇报**。反馈：无具体技术指导；方向=之后加上其他物理参数的数据集再处理；开学后与学姐学长深入讨论技术问题 | 线B（物理参数调研+议程）已按此方向准备 |
+| **SC26 raw 后处理事故** | **已确认，暂不修复**：2026-12-01 的 SC26 raw 峰谷汇总再次对 raw 预测做中心 13 月平滑，违反 raw/13m 双轨独立规则。训练、checkpoint、raw 预测曲线不重跑；所有受影响峰谷表、图和文字结论不得引用 | 本节 §二-0.1、`project_docs/INCIDENT_2026-12-01_raw_track_cross_smoothing.md` |
+| **SC26 raw A/B 重训** | ✅ V0 5/5、50 epoch；A SC26=`212.585`，B SC26=`219.020`；gated 均 1/5；raw 峰谷无平滑；定向目标遮蔽与截断检查 12/12 PASS | `EXPERIMENT_B26M-SC26-AB_2026-12-02.md`、`sc26_ab_2026-12-02/audit.json` |
+
+---
+
+### 二-0.1：SC26 raw 后处理口径事故（2026-12-02 登记）
+
+> 状态：`CONFIRMED_NOT_REPAIRED_BY_USER_REQUEST`
+> 处理决定：只登记，不修改代码、不重新生成结果。
+> 数据真值：SC26 仍无未来真值。
+
+**事实**
+
+- 项目规则是 `raw prediction -> raw peak/trough`，禁止对 raw 再做 13 月平滑。
+- `scripts/assemble_sc26_v0_two_stage_peak_2026-12-01.py` 的
+  `official_extrema()` 对 `track == "raw"` 执行了
+  `rolling(13, center=True).mean()`。
+- 因此 `26yuce/future_extrema_summary.csv`、`future_extrema_by_seed.csv`、
+  依赖它们的图下峰谷标注和文字汇报均为 13 月平滑口径，不是 raw 月均峰谷。
+- 机器审计 `26yuce/audit.json` 的 `PASS` 只证明预测行数、NaN、负值和
+  Ridge 目标一致性；没有检查 raw 是否被二次平滑，不能覆盖本事故。
+- 这是 2026-12-01 首次事故后的同类复发：当时只修正了
+  `evaluate_teacher_cycle_benchmark_2026-12-01.py` 的验证评估，
+  没有同步修正未来预测汇总代码。
+
+**受影响代码**
+
+- `scripts/assemble_sc26_v0_two_stage_peak_2026-12-01.py`
+- `scripts/assemble_pr24_v0_future_candidates.py`
+- `scripts/assemble_pr24_event2stage_future.py`
+- `scripts/assemble_pr24_v3_mlp256_future.py`
+- `scripts/assemble_pr24_multitask_future.py`
+- `scripts/assemble_pr24_evalmode_outputs.py` 通过导入上述
+  `corrected_extrema()` 继承同一风险
+- `scripts/plot_sc26_table_style_2026-12-01.py`、
+  `scripts/plot_sc26_family_evalmode_2026-12-01.py`、
+  `scripts/plot_sc26_gated_vs_free_2026-12-01.py` 读取受污染汇总
+
+**受影响结果与文档**
+
+- `26yuce/future_extrema_summary.csv`
+- `26yuce/future_extrema_by_seed.csv`
+- `26yuce/audit.json` 中由受污染表得到的 `selected_summary`
+- `26yuce/tables/` 下同名副本及全部使用其峰谷数字的 PNG/PDF
+- `analysis/sc26_v0_two_stage_peak_2026-12-01/` 中对应峰谷汇总
+- `analysis/pr24_multitask_v0_future/`、旧 V3/event2stage future 中
+  同类 raw 峰谷表
+- `EXPERIMENT_B26M-26YUCE_2026-12-01.md`
+- `project_docs/METHOD_2026-12-01_v0_r1a_r1b_ridge.md`
+- `project_docs/discuss_2026-12-01_SC26_Ridge_gated_seed_dependence.md`
+- `project_docs/experiment_history.md`
+- `diary/2026-12-01.md`
+- `result.txt`
+
+**未受影响**
+
+- raw/13m 训练数据与目标；
+- checkpoint、训练轮次、五 seed 配置；
+- `26yuce/forecasts/raw/*.csv` 的逐月 raw 预测值；
+- 门控布尔判断，因为门控直接比较 raw 数组；
+- 整曲线 MAE/RMSE；
+- `project_docs/REPORT_2026-12-01_teacher_two_step_validation.md`
+  中 SC26 的 raw 逐 seed 直接极值表。
+
+**从原始预测曲线重算的 raw 月均峰（仅核对，不生成新正式结果）**
+
+| 方法 | 五 seed 峰中位 | 五 seed 范围 | 曾被错误报告为 |
+|---|---:|---:|---:|
+| V0 | 100.61 | 96.90–106.35 | 97.32 |
+| Ridge gated | 101.62 | 96.90–212.59 | 97.48 |
+| Ridge free | 212.59 | 212.59–212.59 | 202.82 |
+| V0 + two-stage | 133.14 | 118.60–134.54 | 116.55 |
+| Two-stage + Ridge event | 212.59 | 212.59–212.59 | 194.59 |
+| Two-stage + RF event | 197.67 | 192.78–201.91 | 178.00 |
+
+raw 月均谷值五 seed 中位均为 `0.00`；此前表中的
+`1.28/0.88` 等数值也是平滑口径。
+
+**后续使用规则**
+
+1. 本记录不表示事故已修复。
+2. 上述受影响的 raw 峰谷数字不得用于模型排名、论文、汇报或定稿。
+3. 如需恢复使用，必须另立修复任务，增加轨道一致性断言，并从原始预测曲线
+   重新生成表和图。
+4. 完整代码审计说明见
+   `project_docs/CODE_REVIEW_2026-12-02_cycle26_prediction.md`。
+
+---
+
+### 二-0.2：SC26 raw 重训与 R1B A/B（2026-12-02）
+
+> 状态：`COMPLETE_AUDIT_PASS_PENDING_REVIEW`
+> 起报点：2026-10
+> 真值：SC26 未知；以下均为条件情景。
+
+**实验设计**
+
+- raw V0 从全历史重训，seeds 2019–2023，固定 50 epoch；
+- A：原配置，`decline_pct_24m` 由平滑峰与 causal 13m 计算；
+- B：raw 全分轨，`decline_pct_24m_raw` 由 raw 峰和 raw 起报月值计算；
+- A/B 共用同一批 V0、同一 R1A H24、同一门控；
+- raw 峰谷直接从 raw 月均曲线计算，不做任何平滑。
+
+**结果**
+
+| 项目 | 结果 |
+|---|---|
+| R1B A | SC24 177.936（真值146.1）；SC25 210.609（真值216.0）；SC26 212.585 |
+| R1B B | SC24 204.489（真值146.1）；SC25 232.924（真值216.0）；SC26 219.020 |
+| V0 五 seed | 峰中位 102.520 @2035-12，范围97.644–107.160 |
+| A gated | 中位105.659，范围97.644–212.585，激活1/5 |
+| B gated | 中位105.659，范围97.644–219.020，激活1/5 |
+| A free / B free | 212.585 / 219.020 |
+| 谷 | 中位2030-08 / 0.00 |
+
+判断：A 在 SC24/SC25 两个已知周期的峰幅误差均小于 B；B 特征更纯但历史验证更差，
+不能因口径更纯自动选 B。gated 中位因仅 1/5 激活而回落到 V0 分支，必须同时报告
+范围与 free 情景，不能把 105.66 当成稳定唯一峰幅。
+
+**审计**
+
+- 目标遮蔽/篡改：6/6 PASS；
+- 截断到各起报点重建：6/6 PASS，预测差严格为 0；
+- 23 条 SC26 训练样本的 `current_peak_raw` 均使用起报点前可见最大值；
+- 训练集最新目标均早于对应起报点；
+- 5/5 V0、25 条曲线、168 行/曲线，NaN=0、负值=0；
+- `audit.json=PASS`；不批准 push。
+
+完整记录：`EXPERIMENT_B26M-SC26-AB_2026-12-02.md`。
+图：`sc26_ab_2026-12-02/figures/SC26_AB_raw_forecast.png`。
 
 ---
 

@@ -48,8 +48,6 @@ def main() -> None:
         raise ValueError("block_size must be in [1, pred_len]")
     if start < seq_len:
         raise RuntimeError("insufficient history at forecast origin")
-    if start + args.horizon > len(frame):
-        raise RuntimeError("requested horizon exceeds available historical truth")
 
     checkpoint_path = ROOT / "checkpoints" / meta["setting"] / "full_checkpoint.pth"
     checkpoint = _load_checkpoint(checkpoint_path)
@@ -64,8 +62,10 @@ def main() -> None:
     block_rows = []
     produced = 0
     block_index = 0
+    origin_date = frame["date"].iloc[start]
     while produced < args.horizon:
         input_end = start + produced - 1
+        input_end_date = origin_date + pd.DateOffset(months=produced - 1)
         with torch.no_grad():
             output, aux = model(torch.FloatTensor(window).unsqueeze(0))
         z_pred = output[0, :pred_len, -1].cpu().numpy()
@@ -74,7 +74,7 @@ def main() -> None:
         block_rows.append(
             {
                 "block_index": block_index,
-                "input_end_date": frame["date"].iloc[input_end].strftime("%Y-%m"),
+                "input_end_date": input_end_date.strftime("%Y-%m"),
                 "next_peak_amplitude_pred": float(aux_np[0] * scale[-1] + mean[-1]),
                 "months_to_next_peak_pred": float(aux_np[1] * 12.0),
                 "months_to_next_trough_pred": float(aux_np[2] * 12.0),
@@ -83,17 +83,27 @@ def main() -> None:
         )
         for lead in range(take):
             target_index = start + produced + lead
+            target_date = origin_date + pd.DateOffset(months=produced + lead)
             pred_physical = float(z_pred[lead] * scale[-1] + mean[-1])
+            true_physical = (
+                float(frame["ssn"].iloc[target_index])
+                if target_index < len(frame)
+                else float("nan")
+            )
             curve_rows.append(
                 {
-                    "date": frame["date"].iloc[target_index].strftime("%Y-%m-%d"),
+                    "date": target_date.strftime("%Y-%m-%d"),
                     "pred": pred_physical,
-                    "true": float(frame["ssn"].iloc[target_index]),
+                    "true": true_physical,
                     "lead": lead + 1,
                     "block_index": block_index,
                 }
             )
-            new_row = data_z[target_index].copy()
+            if target_index < len(frame):
+                new_row = data_z[target_index].copy()
+            else:
+                phase = 2.0 * np.pi * target_date.month / 12.0
+                new_row = np.asarray([np.sin(phase), np.cos(phase), 0.0])
             new_row[-1] = float(z_pred[lead])
             window = np.vstack([window[1:], new_row])
         produced += take

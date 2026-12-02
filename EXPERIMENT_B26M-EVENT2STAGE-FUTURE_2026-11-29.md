@@ -1,5 +1,10 @@
 # B26M 两步走真实未来预测
 
+> **BASE 错误（事后审计）**：本页 base future 与 Stage 1 事件输出均在
+> train mode 下生成，Dropout 未关闭。Stage 1 checkpoint、Stage 2 方法仍在，
+> 但本文未来峰谷不能作为正式 eval-mode 结果。修正版见
+> `EXPERIMENT_B26M-PR24-EVALMODE-FUTURE-REBUILD_2026-11-29.md`。
+>
 > 日期：2026-11-29  
 > 分支：`exp/pr24-multitask-extrema`  
 > 性质：全历史 Stage 1 重训 + Stage 2 预测事件条件化未来曲线  

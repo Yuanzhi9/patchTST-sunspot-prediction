@@ -1,0 +1,75 @@
+{
+  "status": "PASS",
+  "training_protocol": "all-history fixed 50-epoch retrain",
+  "runs_expected": 20,
+  "v0_forecast_files": 10,
+  "stage1_forecast_files": 10,
+  "seeds": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023
+  ],
+  "tracks": [
+    "raw",
+    "smooth13"
+  ],
+  "future_truth_available": false,
+  "model_eval_mode": true,
+  "postprocessing": "clip0",
+  "ridge_gate_protocol": "First-block V0 auxiliary event time, clipped to the R1A support; apply the Ridge target only when it is later than the V0 peak.",
+  "forecast_checks": {
+    "row_count": 168,
+    "nan_values": 0,
+    "negative_values": 0,
+    "r1b_active_and_event_peaks": "exact",
+    "inactive_gate_equals_v0": "exact"
+  },
+  "target_truth_used_for_prediction": false,
+  "stage1_uses_predicted_events": true,
+  "r1b_context": "SC25 current peak and prior-cycle features. raw uses origin 2026-10; 13m recomputes decline_pct_24m at 2026-04 using a causal rolling mean.",
+  "smooth13_decline_pct_24m_at_origin": 0.3175998840523695,
+  "literature_curves_used_for_training": false,
+  "r1a_oracle_used": false,
+  "peak_candidate": {
+    "raw": "V0 + R1A/R1B Ridge gated",
+    "smooth13": "V0 + R1A/R1B Ridge gated"
+  },
+  "selected_summary": [
+    {
+      "track": "raw",
+      "method": "V0 + R1A/R1B Ridge gated",
+      "trough_date_median": "2030-10",
+      "trough_value_median": 1.2771682739257768,
+      "peak_date_median": "2035-11",
+      "peak_value_median": 97.47784130389874,
+      "peak_value_min": 93.76619661771335,
+      "peak_value_max": 205.239643353964,
+      "gate_active_seeds": 1,
+      "r1b_target_peak": 212.58506557993766
+    },
+    {
+      "track": "smooth13",
+      "method": "V0 + R1A/R1B Ridge gated",
+      "trough_date_median": "2031-01",
+      "trough_value_median": 5.500709533691406,
+      "peak_date_median": "2036-01",
+      "peak_value_median": 120.06724548339844,
+      "peak_value_min": 103.91983032226562,
+      "peak_value_max": 123.7784194946289,
+      "gate_active_seeds": 0,
+      "r1b_target_peak": 165.23739332734448
+    }
+  ],
+  "figures": [
+    "fig_sc26_v0_two_stage_peak_triplet_raw.png",
+    "fig_sc26_v0_two_stage_peak_triplet_smooth13.png",
+    "fig_sc26_table_style_raw.png",
+    "fig_sc26_table_style_smooth13.png",
+    "future_family_raw_evalmode.png",
+    "future_family_smooth13_evalmode.png",
+    "figures/SC26_gated_vs_free_raw.png",
+    "figures/SC26_gated_vs_free_smooth13.png"
+  ]
+}

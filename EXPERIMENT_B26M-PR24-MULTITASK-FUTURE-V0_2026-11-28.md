@@ -1,5 +1,10 @@
 # B26M PR24 V0 候选真实未来预测
 
+> **BASE 错误（事后审计）**：表中 raw base `128.21`、13m base `146.07`
+> 及同页未来曲线在 Dropout 开启的 train mode 下递归得到，不能作为正式
+> future baseline。checkpoint 与训练结果仍有效；修正后的 eval-mode 图表见
+> `EXPERIMENT_B26M-PR24-EVALMODE-FUTURE-REBUILD_2026-11-29.md`。
+>
 > 日期：2026-11-28  
 > 分支：`exp/pr24-multitask-extrema`  
 > 状态：20 个未来候选训练和图表完成；**主配置未选择**

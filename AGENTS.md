@@ -148,6 +148,17 @@
 | ⚠️ 全局环境污染 | 系统解释器同时承载 pdf/docx skill 等工具的依赖。**装任何新包前先确认它不会升级 numpy / torch**，否则会静默改变实验环境 |
 | torch.load 兼容 | torch ≥2.6 默认 `weights_only=True`。部分脚本已改（`check_pred.py`、`manual_inference.py` 等），`roll_eval.py:85` 和 `Formers/*/exp/exp_main.py` 仍是默认值，可能加载失败 |
 
+### 并行训练策略（2026-12-02 景修授权）
+
+- 允许并行训练以提高 GPU/CPU 利用率，不再默认强制串行。
+- 启动前估算进程显存/内存并检查当前占用；容量不足时降低并发数。
+- 每个并发任务必须有唯一的 `des/setting`、seed、config、log 和 checkpoint 路径。
+- 运行期间禁止热修改正在被 worker 读取的脚本。
+- 运行中监控 GPU、显存、日志和退出码；出现 OOM、异常或错位时立即停止。
+- 失败批次整体隔离，不进入正式汇总；修复后从空目录重跑。
+- 已验证：SC26 raw V0 在 RTX 5090 32 GB 上 5 路并发，GPU 约 100%、
+  显存约 3.7 GB，无崩溃。
+
 ### Git / GitHub
 
 | 项目 | 状态 |

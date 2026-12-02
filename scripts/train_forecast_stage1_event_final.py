@@ -26,10 +26,11 @@ sys.path.insert(0, str(ROOT / "PatchTST_supervised"))
 from models.PatchTSTEventOnly import Model  # noqa: E402
 
 from train_forecast_pr24_multitask_final import (  # noqa: E402
+    BOUNDARIES,
     DATA,
     FEATURES,
     SMOOTH_DATA,
-    event_targets,
+    month_delta,
     set_seed,
 )
 
@@ -87,6 +88,75 @@ def event_loss(
     return torch.stack(losses).mean() if losses else prediction.sum() * 0.0
 
 
+def stage1_event_targets(
+    dates: pd.Series,
+    target_starts: list[int],
+    scaler: StandardScaler,
+    track: str,
+    training_end: pd.Timestamp,
+) -> tuple[np.ndarray, np.ndarray]:
+    boundaries = pd.read_csv(
+        BOUNDARIES, parse_dates=["min_date", "peak_date", "next_min_date"]
+    )
+    boundaries = boundaries[boundaries["peak_date"] <= training_end].copy()
+    peaks = [
+        (
+            row.peak_date,
+            float(row.peak_raw if track == "raw" else row.peak_smooth),
+        )
+        for row in boundaries.itertuples(index=False)
+    ]
+    troughs = [
+        (
+            date,
+            float(
+                boundaries.loc[
+                    boundaries["min_date"].eq(date), "min_raw"
+                ].iloc[0]
+                if track == "raw"
+                else boundaries.loc[
+                    boundaries["min_date"].eq(date), "min_smooth"
+                ].iloc[0]
+            ),
+        )
+        for date in sorted(
+            set(boundaries["min_date"].dropna())
+            | set(boundaries["next_min_date"].dropna())
+        )
+    ]
+    targets = np.zeros((len(target_starts), 4), dtype=np.float32)
+    masks = np.zeros_like(targets)
+    mean = float(scaler.mean_[-1])
+    scale = float(scaler.scale_[-1])
+
+    for row_index, start in enumerate(target_starts):
+        origin = pd.Timestamp(dates.iloc[start])
+        future_peaks = [
+            item
+            for item in peaks
+            if item[0] > origin and item[0] <= training_end
+        ]
+        if future_peaks:
+            peak_date, peak_amplitude = min(future_peaks, key=lambda item: item[0])
+            targets[row_index, 0] = (peak_amplitude - mean) / scale
+            targets[row_index, 1] = month_delta(origin, peak_date) / 12.0
+            masks[row_index, 0:2] = 1.0
+
+        future_troughs = [
+            item
+            for item in troughs
+            if item[0] > origin and item[0] <= training_end
+        ]
+        if future_troughs:
+            trough_date, trough_amplitude = min(
+                future_troughs, key=lambda item: item[0]
+            )
+            targets[row_index, 2] = (trough_amplitude - mean) / scale
+            targets[row_index, 3] = month_delta(origin, trough_date) / 12.0
+            masks[row_index, 2:4] = 1.0
+    return targets, masks
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--track", choices=["raw", "smooth13"], required=True)
@@ -95,6 +165,18 @@ def main() -> None:
     parser.add_argument("--batch_size", type=int, default=32)
     parser.add_argument("--learning_rate", type=float, default=3e-4)
     parser.add_argument("--horizon", type=int, default=168)
+    parser.add_argument("--checkpoint_root", type=Path, default=ROOT / "checkpoints")
+    parser.add_argument(
+        "--output_dir",
+        type=Path,
+        default=ROOT
+        / "analysis/pr24_event2stage_future/stage1_event_candidates",
+    )
+    parser.add_argument("--config_root", type=Path, default=ROOT / "configs")
+    parser.add_argument(
+        "--experiment_tag",
+        default="EVENT2STAGE-STAGE1-FUTURE",
+    )
     args = parser.parse_args()
 
     if not torch.cuda.is_available():
@@ -112,12 +194,12 @@ def main() -> None:
     cfg = model_args()
     starts = list(range(cfg.seq_len, len(data_z) - cfg.pred_len + 1))
     x = np.stack([data_z[start - cfg.seq_len : start] for start in starts])
-    aux, masks = event_targets(
+    aux, masks = stage1_event_targets(
         frame["date"],
         starts,
         scaler,
-        frame.set_index("date")["ssn"],
         args.track,
+        frame["date"].iloc[-1],
     )
     dataset = TensorDataset(
         torch.tensor(x, dtype=torch.float32),
@@ -167,8 +249,8 @@ def main() -> None:
         )
 
     tag = "RAW" if args.track == "raw" else "S13"
-    setting = f"EVENT2STAGE-STAGE1-FUTURE-{tag}_seed{args.seed}"
-    checkpoint_dir = ROOT / "checkpoints" / setting
+    setting = f"{args.experiment_tag}-{tag}_seed{args.seed}"
+    checkpoint_dir = args.checkpoint_root / setting
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(history).to_csv(checkpoint_dir / "train_history.csv", index=False)
     torch.save(
@@ -186,6 +268,7 @@ def main() -> None:
         checkpoint_dir / "full_checkpoint.pth",
     )
 
+    model.eval()
     mean = float(scaler.mean_[-1])
     scale = float(scaler.scale_[-1])
     window = data_z[-cfg.seq_len :]
@@ -205,11 +288,7 @@ def main() -> None:
         "trough_time_months": float(event_prediction[3] * 12.0),
         "horizon_months": args.horizon,
     }
-    output_dir = (
-        ROOT
-        / "analysis/pr24_event2stage_future/stage1_event_candidates"
-        / f"{args.track}"
-    )
+    output_dir = args.output_dir / args.track
     output_dir.mkdir(parents=True, exist_ok=True)
     pd.DataFrame([physical]).to_csv(
         output_dir / f"event_forecast_seed{args.seed}.csv", index=False
@@ -232,11 +311,17 @@ def main() -> None:
             "trough_amplitude",
             "months_to_next_trough",
         ],
+        "event_units": [
+            "target standard deviations",
+            "years",
+            "target standard deviations",
+            "years",
+        ],
         "training_protocol": "all-history fixed-epoch event-only retrain",
         "n_windows": len(dataset),
         "horizon": args.horizon,
     }
-    config_dir = ROOT / "configs"
+    config_dir = args.config_root
     config_dir.mkdir(parents=True, exist_ok=True)
     (config_dir / f"{setting}_{datetime.now():%Y%m%d_%H%M%S}.json").write_text(
         json.dumps(config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"

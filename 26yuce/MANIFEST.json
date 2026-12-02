@@ -1,0 +1,72 @@
+{
+  "experiment_id": "B26M-26YUCE",
+  "status": "PASS_PENDING_USER_REVIEW",
+  "created_utc": "2026-12-01T15:49:37Z",
+  "primary_model": "V0 + R1A/R1B Ridge gated",
+  "diagnostic_model": "V0 + R1A/R1B Ridge free",
+  "seeds": [2019, 2020, 2021, 2022, 2023],
+  "tracks": ["raw", "smooth13"],
+  "data": {
+    "raw": {
+      "file": "PatchTST_supervised/dataset/sunspot_with_cycle_monthly_2026-10.csv",
+      "last_date": "2026-10-01",
+      "sha256": "675f5ab2bc88ef7a92734b8d87d1fbc6f12be587f4f4f9652a6a7b58d4eff69c"
+    },
+    "smooth13": {
+      "file": "PatchTST_supervised/dataset/sunspot_with_cycle_smoothed13_2026-04.csv",
+      "last_date": "2026-04-01",
+      "sha256": "97590679284b483b2a56df5e04d38a04f35b3f1412ce2d6be9be15afc7b63929"
+    }
+  },
+  "training": {
+    "v0_runs": 10,
+    "stage1_runs": 10,
+    "epochs": 50,
+    "block_size": 24,
+    "horizon": 168,
+    "eval_mode": true,
+    "postprocessing": "clip0"
+  },
+  "results": {
+    "ridge_gated": {
+      "raw": {
+        "gate_active_seeds": 1,
+        "peak_date_median": "2035-11",
+        "peak_value_median": 97.47784130389874,
+        "peak_value_min": 93.76619661771335,
+        "peak_value_max": 205.239643353964
+      },
+      "smooth13": {
+        "gate_active_seeds": 0,
+        "peak_date_median": "2036-01",
+        "peak_value_median": 120.06724548339844,
+        "peak_value_min": 103.91983032226562,
+        "peak_value_max": 123.7784194946289
+      }
+    },
+    "ridge_free": {
+      "raw": {
+        "activation_seeds": 5,
+        "peak_date_median": "2035-11",
+        "official_peak_value_median": 202.818987,
+        "curve_peak_value": 212.58506557993766
+      },
+      "smooth13": {
+        "activation_seeds": 5,
+        "peak_date_median": "2036-01",
+        "peak_value_median": 165.23739332734448
+      }
+    }
+  },
+  "audit": {
+    "status": "PASS",
+    "forecast_rows": 168,
+    "nan_values": 0,
+    "negative_values": 0,
+    "future_truth_available": false
+  },
+  "isolated_runs": [
+    "26yuce_parallel_invalid_20261201",
+    "26yuce_serial_partial_20261201"
+  ]
+}

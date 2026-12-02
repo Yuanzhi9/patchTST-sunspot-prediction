@@ -1,0 +1,48 @@
+{
+  "experiment_id": "EVENT2STAGE-STAGE1-FUTURE-smooth13",
+  "setting": "SC26-STAGE1-EVENTCENTER-S13_seed2019",
+  "created_utc": "2026-12-01T15:47:57+00:00",
+  "seed": 2019,
+  "track": "smooth13",
+  "data_file": "PatchTST_supervised/dataset/sunspot_with_cycle_smoothed13_2026-04.csv",
+  "data_sha256": "97590679284b483b2a56df5e04d38a04f35b3f1412ce2d6be9be15afc7b63929",
+  "last_date": "2026-04-01",
+  "model_args": {
+    "enc_in": 3,
+    "seq_len": 132,
+    "pred_len": 24,
+    "e_layers": 2,
+    "n_heads": 8,
+    "d_model": 128,
+    "d_ff": 2048,
+    "dropout": 0.2,
+    "fc_dropout": 0.2,
+    "head_dropout": 0.0,
+    "individual": 0,
+    "patch_len": 36,
+    "stride": 18,
+    "padding_patch": "end",
+    "revin": 1,
+    "affine": 0,
+    "subtract_last": 0,
+    "decomposition": 0,
+    "kernel_size": 25,
+    "activation": "gelu",
+    "stage1_head_hidden": 64
+  },
+  "event_columns": [
+    "peak_amplitude",
+    "months_to_next_peak",
+    "trough_amplitude",
+    "months_to_next_trough"
+  ],
+  "event_units": [
+    "target standard deviations",
+    "years",
+    "target standard deviations",
+    "years"
+  ],
+  "training_protocol": "all-history fixed-epoch event-only retrain",
+  "n_windows": 3167,
+  "horizon": 168
+}

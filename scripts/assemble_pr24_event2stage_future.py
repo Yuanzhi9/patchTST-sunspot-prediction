@@ -78,18 +78,20 @@ def event_correct(
     trough_activated = False
     peak_time = float(event["peak_time_months"])
     trough_time = float(event["trough_time_months"])
-    if (
+    peak_time_valid = (
         1.0 <= peak_time <= curve.size
         and abs(peak_time - base_peak_month) <= 6.0
-    ):
+    )
+    trough_time_valid = (
+        1.0 <= trough_time <= curve.size
+        and abs(trough_time - base_trough_month) <= 8.0
+    )
+    if peak_time_valid:
         displacement += 0.75 * (peak_time - base_peak_month) * np.exp(
             -0.5 * ((positions - peak_time) / 6.0) ** 2
         )
         peak_activated = True
-    if (
-        1.0 <= trough_time <= curve.size
-        and abs(trough_time - base_trough_month) <= 8.0
-    ):
+    if trough_time_valid:
         displacement += 0.75 * (trough_time - base_trough_month) * np.exp(
             -0.5 * ((positions - trough_time) / 6.0) ** 2
         )
@@ -106,6 +108,10 @@ def event_correct(
         ("peak_amplitude", "peak_time_months", 0.25),
         ("trough_amplitude", "trough_time_months", 0.10),
     ):
+        if amplitude_key == "peak_amplitude" and not peak_time_valid:
+            continue
+        if amplitude_key == "trough_amplitude" and not trough_time_valid:
+            continue
         target_time = float(event[time_key])
         amplitude = float(event[amplitude_key])
         if not 1.0 <= target_time <= curve.size or not 0.0 <= amplitude <= 300.0:

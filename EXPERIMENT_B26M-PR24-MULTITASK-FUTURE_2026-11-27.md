@@ -1,5 +1,10 @@
 # PR24 多任务真实未来预测与 R1A/R1B 峰值修正
 
+> **BASE 错误（事后审计）**：本页未来曲线由
+> `train_forecast_pr24_multitask_final.py` 在训练结束后直接递归推理生成；
+> 当时模型仍处于 train mode，Dropout 未关闭。本文未来峰谷保留作历史证据，
+> 正式比较改用 `EXPERIMENT_B26M-PR24-EVALMODE-FUTURE-REBUILD_2026-11-29.md`。
+>
 > 日期：2026-11-27
 >
 > 分支：`exp/pr24-multitask-extrema`

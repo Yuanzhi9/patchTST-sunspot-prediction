@@ -30,13 +30,19 @@
 > 用法：Ctrl+F 搜实验 ID，跳转到对应行号看详情。
 > 新增实验后，在本表中追加一行 + 在 Stage 末尾追加一节记录。
 > 记录模板：`project_docs/experiment_template.md`
+>
+> ⚠️ 2026-12-02 纠错：表中 `B26M-26YUCE` 的 raw 峰谷摘要为旧平滑口径，
+> 原值保留；有效 raw A/B 结果见 `B26M-SC26-AB`。
 
 | ID | 日期 | 阶段 | 一句话改动 | 数据/配置 | 物理 MAE 全步 | step0 | R² | 结论 | 行号 | 有config? |
 |----|------|------|-----------|----------|--------------|-------|-----|------|------|-----------|
+| **B26M-SC26-AB** | 12.02 | Stage 10 | raw V0 五 seed 重训；R1B 平滑下降 A 与 raw 下降 B 对照 | raw 至 2026-10；seeds2019–2023；Ridge alpha10；168 月；block24；无 raw 后处理平滑 | — | — | — | A：SC25 210.61、SC26 212.59；B：SC25 232.92、SC26 219.02；目标遮蔽 6/6、截断 6/6 PASS；SC26 待真值 | `EXPERIMENT_B26M-SC26-AB_2026-12-02.md` | ✅ |
+| **B26M-26YUCE** | 12.01 | Stage 10 | 修正 Stage1 四头标签后重训 SC26，输出 Ridge gated 主模型与 free 对照 | raw 至 2026-10；13m 至 2026-04；V0+Stage1 各10 runs；seeds2019–2023；block24/168 | — | — | — | gated raw 1/5、97.48；smooth13 0/5、120.07；free raw 202.82（曲线峰212.59）、smooth13 165.24 | `EXPERIMENT_B26M-26YUCE_2026-12-01.md` | ✅ |
+| **TEACHER-TWO-STEP** | 12.01 | Stage 10 | 精确周期切分比较 base/V0/V3，再比较独立 R1A 与 R1A+R1B | raw/13m 分轨；SC24 完整、SC25 已观测；五 seed；60 整曲线 | raw SC24 23.189/V0；13m 11.137/V0 | — | — | V0 选为整曲线主模型；独立 R1A 仅机制上界；R1A+R1B 需门控 | `project_docs/REPORT_2026-12-01_teacher_two_step_validation.md` | ✅ |
 | **PR24-MT-FUTURE** | 11.27 | Stage 10 | raw/13m 独立全历史五 seed 真实预测 + R1A/R1B 峰值修正 | raw origin 2026-10；13m origin 2026-04；horizon168 | — | — | — | raw 峰值137.2@2035-01；13m 峰值153.9@2034-02；R1A H12/24/36 分离试验 | `EXPERIMENT_B26M-PR24-MULTITASK-FUTURE_2026-11-27.md` | ✅ |
 | **PR24-MULTITASK** | 11.27 | Stage 10 | PR24 曲线 + 峰幅/峰时/谷时辅助头，含单头、全量、权重和 chrono | CV5 五 seed；SC20/21/24 chrono 五 seed；V2 唯一 ID | CV5 26.988 / block 26.797 | — | — | 未稳定改善；峰时 3/3 改善，但曲线 2/3 和峰幅 2/3 恶化；不采纳 | `EXPERIMENT_B26M-PR24-MULTITASK_2026-11-27.md` | ✅ |
 | **PR24-MULTITASK-V0** | 11.28 | Stage 10 | 补齐周期长度头；raw/13m 独立 CV5 + target-cycle chrono | 四辅助输出；固定 w=0.1；seeds2019–2023；新 `target_SC21/22/24` 命名 | raw 26.789 / block 26.478；13m 16.309 / 17.612 | — | — | 曲线无稳定净增益；raw 峰时有弱信号；周期长度头未超训练折中位数 | `EXPERIMENT_B26M-PR24-MULTITASK-V0_2026-11-28.md` | ✅ |
-| **PR24-MTV0-FUTURE** | 11.28 | Stage 10 | base/all4 双轨全历史重训、真实未来预测与 SC24 图 | raw origin 2026-10；13m origin 2026-04；168 月；block24；五 seed | raw base/all4 峰 128.21/125.91；13m 146.07/135.22 | — | — | 主配置未选择；base/all4 并列保留；SC24 两种方法互有胜负 | `EXPERIMENT_B26M-PR24-MULTITASK-FUTURE-V0_2026-11-28.md` | ✅ |
+| **PR24-MTV0-FUTURE** | 11.28 | Stage 10 | base/all4 双轨全历史重训、真实未来预测与 SC24 图 | raw origin 2026-10；13m origin 2026-04；168 月；block24；五 seed | raw base/all4 峰 128.21/125.91；13m 146.07/135.22 | — | — | **BASE 推理状态错误**：未来曲线在 Dropout 开启时生成；checkpoint 与训练有效，未来数值由 EVALMODE-FUTURE 重放替代 | `EXPERIMENT_B26M-PR24-MULTITASK-FUTURE-V0_2026-11-28.md` | ✅ |
 | **PR24-MTV1A** | 11.28 | Stage 10 | R1B/all4 事件模板 + 固定门控残差零训练筛选 | base/all4；raw/13m；SC21/22/24；五 seed；H12/24/36；gate0–1 | 3660 detail；80 完整候选；通过 0 | — | — | 峰幅可改善但峰时不稳定；停止 V1-B 训练 | `EXPERIMENT_B26M-PR24-MULTITASK-V1A_2026-11-28.md` | 无训练 |
 | **PR24-MTV2-SCREEN** | 11.28 | Stage 10 | 曲线—事件可微一致性内层筛选 | raw；seed2021；folds1–4；cw0.05/0.10 | Full 27.190/27.199；Block24 26.724/26.723 | — | — | 曲线微改善但峰幅/周期长度退化；不扩五 seed | `EXPERIMENT_B26M-PR24-MULTITASK-V2-SCREEN_2026-11-28.md` | ✅ |
 | **PR24-MTV3-TOPO** | 11.28 | Stage 10 | 辅助头 linear→MLP128/256 拓扑筛选 | raw；seed2021；fold1–4；13m MLP256 同门确认 | MLP256 raw Full/Block +0.57/+0.02%；峰时-3.77%、谷时-12.61% | — | — | raw 通过、13m 周期长度恶化10.91%；不跨轨扩五 seed | `EXPERIMENT_B26M-PR24-MULTITASK-V3-TOPOLOGY_2026-11-28.md` | ✅ |
@@ -50,8 +56,9 @@
 | **PR24-MTV3-FUTURE** | 11.29 | Stage 10 | V3 MLP-256 raw/13m 全历史重训与真实未来预测 | raw origin 2026-10；13m origin 2026-04；168 月；五 seed；10 runs | raw 谷4.94@2030-09、峰137.27@2034-11；13m 谷1.97@2030-08、峰165.51@2034-02 | — | — | 条件未来情景；无 SC26 真值，不据此选主配置 | `EXPERIMENT_B26M-PR24-MULTITASK-V3-FUTURE_2026-11-29.md` | ✅ |
 | **EVENT2STAGE-STAGE1** | 11.29 | Stage 10 | 两步走 Stage 1 纯事件模型完整 CV5 + chrono | 四项事件头；无曲线头；raw/13m；五 seed；50 CV5 + 30 chrono | 峰时较中位数 -26.1%/-26.6%；谷时 -38.6%/-40.3% | — | — | 峰时/谷时最稳；峰幅跨周期不稳定；谷幅周期依赖 | `EXPERIMENT_B26M-EVENT2STAGE-STAGE1_2026-11-29.md` | ✅ |
 | **EVENT2STAGE-STAGE2** | 11.29 | Stage 10 | 预测事件条件化曲线修正 + 低维学习残差 screen | OOF 预测事件；raw/13m；五 seed；CV5 folds1–5 + SC21/22/24 | S2 time+soft amp：raw/13m CV5 Full -0.22%/-0.89%；chrono -0.52%/-1.65% | — | — | 峰区条件性改善；学习残差谷区退化；不设默认配置 | `EXPERIMENT_B26M-EVENT2STAGE-STAGE2_2026-11-29.md` | ✅ |
-| **EVENT2STAGE-FUTURE** | 11.29 | Stage 10 | 全历史 Stage 1 五 seed 重训 + Stage 2 真实未来 | raw origin 2026-10；13m origin 2026-04；block24 ×7=168；10 runs | base→两步走峰：raw 128.21→142.07；13m 146.07→154.96 | — | — | 峰修正在 5/5 seed 启用；谷事件分布外，0/5 seed 启用；未来无真值 | `EXPERIMENT_B26M-EVENT2STAGE-FUTURE_2026-11-29.md` | ✅ |
-| **FUTURE-FAMILY-COMPARISON** | 11.29 | Stage 10 | baseline/V 系列/R 系列/两步走未来中位曲线并列 | raw origin 2026-10；13m origin 2026-04；168 月 | raw 峰：base127.1、V3 128.2、R Ridge194.1、两步走140.1；13m 峰：base146.1、V3 159.6、R Ridge139.8、两步走153.8 | — | — | 方法族情景差异明显，但不能据此判未来准确率 | `ANALYSIS_2026-11-29_future_family_comparison.md` | 无训练 |
+| **EVENT2STAGE-FUTURE** | 11.29 | Stage 10 | 全历史 Stage 1 五 seed 重训 + Stage 2 真实未来 | raw origin 2026-10；13m origin 2026-04；block24 ×7=168；10 runs | base→两步走峰：raw 128.21→142.07；13m 146.07→154.96 | — | — | **BASE 与 Stage 1 推理状态错误**；checkpoint 有效，未来数值由 EVALMODE-FUTURE 重放替代 | `EXPERIMENT_B26M-EVENT2STAGE-FUTURE_2026-11-29.md` | ✅ |
+| **FUTURE-FAMILY-COMPARISON** | 11.29 | Stage 10 | baseline/V 系列/R 系列/两步走未来中位曲线并列 | raw origin 2026-10；13m origin 2026-04；168 月 | raw 峰：base127.1、V3 128.2、R Ridge194.1、两步走140.1；13m 峰：base146.1、V3 159.6、R Ridge139.8、两步走153.8 | — | — | **旧图受 train-mode Dropout 影响**；由 EVALMODE-FUTURE 图件替代 | `ANALYSIS_2026-11-29_future_family_comparison.md` | 无训练 |
+| **EVALMODE-FUTURE** | 11.29 | Stage 10 | 保留 checkpoint，仅用 `model.eval()` 重放未来与 Stage 1，并重建学术图 | 40 条模型未来 + 10 条事件；raw/13m；5 seeds；block24×7 | 正式 base：raw 104.82@2035-06；13m 128.39@2035-02 | — | — | 两步走逐 seed 峰中位：raw 118.90@2034-11；13m 134.89@2034-11；无训练、无未来真值 | `EXPERIMENT_B26M-PR24-EVALMODE-FUTURE-REBUILD_2026-11-29.md` | 无训练 |
 | **PLAN-RMSE-BLIND** | 11.29 | Stage 10 | 计划统一 RMSE、R 系列对照和严格固定快照盲测 | 候选清单；逐周期/分 horizon；R1A/R1B/Stage1/Stage2；文献口径表 | — | — | — | 后续执行，不作为已完成的“更优”证据 | `project_docs/PLAN_2026-11-29_rmse_blindtest_rseries.md` | 无训练 |
 | **CLAIM-EVIDENCE-SURVEY** | 11.29 | Stage 10 | 使用 deep-research 整理“效果更好”的文献依据与审稿材料 | 20 篇核验文献；项目 V0–V3、Stage 1、未来预测证据审计 | — | — | — | 当前可写条件性机制改善，不能写相对文献全面领先 | `project_docs/ANALYSIS_2026-11-29_claiming_improvement_evidence_plan.md` | 无训练 |
 | **R1B-NEXT** | 11.24 | Stage 10 | 防泄漏审计 + W0 Ridge/RF 对称对照 | raw/13m；SC19–24；log/raw/ratio；seeds2019–2023 | raw 最低 38.72；13m 最低 34.45 | — | — | 审计待定性；不设主口径；平均改善与单周期崩坏并存 | `EXPERIMENT_B26M-R1B-NEXT_2026-11-24.md` | 无训练 |
@@ -163,7 +170,7 @@
 > - ⚠️ 目录命名：`pl`=pred_len[^1]
 >   不是`patch_len`！patch_len 和 stride 不在目录名中，只能从 checkpoint 读取。AI 曾将 `pl24` 误写为 `patch=24`，是错的。
 > - z-score RSE 和物理 MAE 不可互推，指标不统一
-> 
+>
 > > 待查问题标注 `⚠️ [YYYY-MM-DD提出]`。超过 3 个月未解决的自动归档为"无法查证"。
 
 ---
@@ -1434,6 +1441,9 @@ CV5 五 seed 结果：raw base/all4 Full `26.821/26.789`，Block24
 
 ### PR24 多任务 V0 候选真实未来预测（2026-11-28）
 
+> **BASE 错误**：以下未来曲线在 train-mode Dropout 开启时递归生成。
+> 训练、checkpoint 和 SC24 盲测仍有效；未来峰谷仅保留为历史证据。
+
 对 raw/13m 两条数据轨道分别从零重训 `base` 和 `all4`，各五 seed，
 共 20 个未来候选。raw 起报 2026-10，13m 起报 2026-04，均做 168 月
 recursive block24，正式输出 clip0。
@@ -1626,6 +1636,9 @@ SC21/22/24 × 五 seed 的 chrono 完成。
 
 ### 两步走真实未来预测（2026-11-29）
 
+> **BASE 错误**：以下 future curve 和 Stage 1 事件输出均由缺失
+> `model.eval()` 的旧入口生成。正式结果引用下一节 EVALMODE-FUTURE。
+
 全历史重新训练 raw/13m 的 Stage 1 事件模型各五 seed，再从最新端点生成
 168 月未来曲线。Stage 2 的峰修正在 raw/13m 五 seed 全部启用；谷事件因
 预测约 2037 年进入官方极小期且谷幅约 306–393 SSN，超出历史官方极小期
@@ -1639,6 +1652,34 @@ SC21/22/24 × 五 seed 的 chrono 完成。
 证据：`EXPERIMENT_B26M-EVENT2STAGE-FUTURE_2026-11-29.md`、
 `analysis/pr24_event2stage_future/audit.json`。
 
+### PR24 Future eval-mode 重放与图件重建（2026-11-29）
+
+保留全部已有 checkpoint，不重新训练；40 条模型未来曲线和 10 条 Stage 1
+事件输出统一使用 `model.eval()` 重放。原始数据、标签、切分和 checkpoint
+均未修改。
+
+正式 PR24 curve-only 基线：
+
+- raw：逐 seed 峰中位 `104.82 @2035-06`；中位曲线峰 `104.73 @2035-10`；
+- 13m：逐 seed 峰中位 `128.39 @2035-02`；中位曲线峰 `126.94 @2035-07`。
+
+eval-mode 两步走：
+
+- raw：峰修正 5/5 启用、谷修正 1/5；逐 seed 峰中位
+  `118.90 @2034-11`，谷区基本不变；
+- 13m：峰修正 5/5 启用、谷修正 0/5；逐 seed 峰中位
+  `134.89 @2034-11`，谷区不变。
+
+方法族图、V0/V3/早期多任务峰修正图、峰谷数据表和完整图名已写入：
+
+- `EXPERIMENT_B26M-PR24-EVALMODE-FUTURE-REBUILD_2026-11-29.md`
+- `FIGURES_2026-11-29_evalmode_future.md`
+- `analysis/pr24_evalmode_future_2026-11-29/`
+
+方法族图同时保留 2026-11-27 的历史 train-mode 多任务轮廓，raw 峰
+`137.2 @2035-01`、13m 峰 `153.9 @2034-02`，用于追溯其峰值修正前状态；
+该历史曲线有显式 Dropout 标记，不与 eval-mode 正式 base 混淆。
+
 ### “效果更好”的证据与文献边界（2026-11-29）
 
 使用 `deep-research` 对太阳周期预测、平滑口径、预测评价和多任务学习做定向
@@ -1647,3 +1688,82 @@ SC21/22/24 × 五 seed 的 chrono 完成。
 分 horizon、统计不确定性和失败边界。
 
 证据：`project_docs/ANALYSIS_2026-11-29_claiming_improvement_evidence_plan.md`。
+
+### B26M-26YUCE：SC26 重训与 gated/free 双线（2026-12-01）
+
+旧 SC26 Stage1 复用了 V0 四头标签，把“谷时、周期长度”误当成“谷幅、
+谷时”，使旧 Stage1 谷幅出现 290–389 的物理异常。本次建立 Stage1 专用
+标签，四头恢复为 `峰幅、峰时、谷幅、谷时`，并重新训练 raw/smooth13 各五
+seed。
+
+正式运行 `B26M-26YUCE`：
+
+- V0 10/10、Stage1 10/10，全部 50 epoch；
+- config/checkpoint/log 均 20/20；
+- block24、horizon168、eval mode、clip0；
+- 每条曲线 168 行，NaN=0，负值=0；
+- `26yuce/audit.json = PASS`。
+
+SC26 条件结果：
+
+| 方法 | 轨道 | 门控/应用 | 峰值中位 |
+|---|---|---:|---:|
+| Ridge gated | raw | 1/5 | 2035-11 / 97.48 |
+| Ridge gated | smooth13 | 0/5 | 2036-01 / 120.07 |
+| Ridge free | raw | 5/5 | 2035-11 / 202.82 |
+| Ridge free | smooth13 | 5/5 | 2036-01 / 165.24 |
+
+raw free 的官方平滑极值为 202.82，原始月均曲线峰为 212.59。gated/free
+两条线并存，gated 保持景修选定的主模型身份；free 只用于说明 Ridge 目标
+稳定应用后的结果，不替换主模型。
+
+证据：`EXPERIMENT_B26M-26YUCE_2026-12-01.md`、`26yuce/RUN_LOG.md`、
+`26yuce/audit.json`、`26yuce/figures/SC26_gated_vs_free_*.png`。
+
+### B26M-SC26-AB：raw 重训与 R1B A/B（2026-12-02）
+
+为避免 2026-12-01 raw 峰谷后处理平滑问题，建立独立实验目录
+`sc26_ab_2026-12-02/`，从 raw 全历史重新训练 V0 五 seed，并在同一批 V0 上
+比较两种 R1B 下降特征：
+
+- A：`decline_pct_24m` 使用平滑峰与 causal 13m；
+- B：`decline_pct_24m_raw` 使用 raw 峰与 raw 起报月值。
+
+训练与推理：
+
+```text
+raw origin=2026-10
+V0 seeds=2019–2023
+epochs=50
+R1B=Ridge(alpha=10), raw target
+horizon=168
+block=24
+raw extrema smoothing=none
+```
+
+R1B 峰幅：
+
+| 变体 | SC24（真值146.1） | SC25（真值216.0） | SC26 |
+|---|---:|---:|---:|
+| A | 177.936 | 210.609 | 212.585 |
+| B | 204.489 | 232.924 | 219.020 |
+
+SC26 曲线：
+
+- V0 峰中位 `102.520 @2035-12`，范围 `97.644–107.160`；
+- A/B gated 均 `1/5` 激活，中位 `105.659`；
+- A gated 范围 `97.644–212.585`；B gated 范围 `97.644–219.020`；
+- A free/B free 为 `212.585/219.020`；
+- 谷中位 `2030-08 / 0.00`。
+
+泄漏与完整性：
+
+- A/B SC26 目标遮蔽/篡改 6/6 PASS；
+- A/B SC24/SC25/SC26 截断到起报点重建 6/6 PASS，差值为 0；
+- 23 条 SC26 训练样本的当前 raw 峰均不晚于各自起报点；
+- 5/5 V0、25 条曲线、168 行，NaN=0、负值=0；
+- `audit.json=PASS`；SC26 无真值，不批准 push。
+
+证据：`EXPERIMENT_B26M-SC26-AB_2026-12-02.md`、
+`sc26_ab_2026-12-02/audit.json`、
+`sc26_ab_2026-12-02/figures/SC26_AB_raw_forecast.png`。

@@ -91,10 +91,12 @@ def event_targets(
     scaler: StandardScaler,
     curve_values: pd.Series,
     track: str,
+    training_end: pd.Timestamp,
 ) -> tuple[np.ndarray, np.ndarray]:
     boundaries = pd.read_csv(
         BOUNDARIES, parse_dates=["min_date", "peak_date", "next_min_date"]
     )
+    boundaries = boundaries[boundaries["peak_date"] <= training_end].copy()
     peaks = [
         {
             "date": row.peak_date,
@@ -113,8 +115,16 @@ def event_targets(
 
     for row_index, start in enumerate(target_starts):
         origin = pd.Timestamp(dates.iloc[start])
-        future_peaks = [item for item in peaks if item["date"] > origin]
-        future_troughs = [date for date in troughs if date > origin]
+        future_peaks = [
+            item
+            for item in peaks
+            if item["date"] > origin and item["date"] <= training_end
+        ]
+        future_troughs = [
+            date
+            for date in troughs
+            if date > origin and date <= training_end
+        ]
         current = boundaries.loc[
             (boundaries["min_date"] <= origin)
             & (
@@ -133,7 +143,11 @@ def event_targets(
             trough = min(future_troughs)
             targets[row_index, 2] = month_delta(origin, trough) / 12.0
             masks[row_index, 2] = 1.0
-        if len(current) == 1 and pd.notna(current.iloc[0]["next_min_date"]):
+        if (
+            len(current) == 1
+            and pd.notna(current.iloc[0]["next_min_date"])
+            and current.iloc[0]["next_min_date"] <= training_end
+        ):
             cycle_length = month_delta(
                 current.iloc[0]["min_date"], current.iloc[0]["next_min_date"]
             )
@@ -154,7 +168,14 @@ def build_dataset(
     starts = list(range(seq_len, len(data_z) - pred_len + 1))
     x = np.stack([data_z[start - seq_len : start] for start in starts])
     y = np.stack([data_z[start : start + pred_len] for start in starts])
-    aux, masks = event_targets(dates, starts, scaler, curve_values, track)
+    aux, masks = event_targets(
+        dates,
+        starts,
+        scaler,
+        curve_values,
+        track,
+        training_end=pd.Timestamp(dates.iloc[-1]),
+    )
     return TensorDataset(
         torch.tensor(x, dtype=torch.float32),
         torch.tensor(y, dtype=torch.float32),
@@ -296,6 +317,7 @@ def train_one(
         "n_windows": len(dataset),
     }
     torch.save(checkpoint, checkpoint_dir / "full_checkpoint.pth")
+    model.eval()
     config_root.mkdir(parents=True, exist_ok=True)
     config = {
         "experiment_id": f"{experiment_tag}-{track}-{variant}",
@@ -422,9 +444,6 @@ def main() -> None:
     )
     out_dir.mkdir(parents=True, exist_ok=True)
     frame = pd.read_csv(data_path, parse_dates=["date"]).sort_values("date")
-    expected_end = "2026-10" if args.track == "raw" else "2026-04"
-    if frame["date"].iloc[-1].strftime("%Y-%m") != expected_end:
-        raise ValueError(f"{args.track} data must end at {expected_end}")
     if frame["ssn"].isna().any():
         raise ValueError("target series contains missing values")
     scaler = StandardScaler()
