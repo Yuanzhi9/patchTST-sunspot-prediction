@@ -25,6 +25,20 @@ seeds 11, 22, 33, 44, 55
 序列组使用截至起报点的中心 Gaussian 反射边界平滑，参数总量为 `169,988`；
 带先兆条件组为 `178,628`。
 
+## 事后复核：序列组实际实现
+
+结果页原先没有完整披露以下实现：
+
+- 输入使用 `log1p(causal_gaussian)`；
+- 目标使用 `log1p(ssn_gaussian)`；
+- 损失为 `masked_mse + 0.25 * peak_loss + 0.01 * smooth_loss`；
+- 历史训练窗口先统一平滑到 `2019-11` 再回切，Gaussian 核半径 14 个月，
+  早先窗口端点可能含训练起报点之后的信息。
+
+因此该表保留历史数值，但“仅平滑 SSN”臂不是纯 MSE、逐窗口严格因果基线。
+完整补正见
+`experiments/XPR25-R1-SEQONLY-2026-12-09/AMENDMENTS.md`。
+
 ## 结果
 
 | 模型 | 中位曲线峰值 | 峰时 | MAE | RMSE | Bias |
