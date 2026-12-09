@@ -59,3 +59,8 @@ epochs：1500
 - `results/route3_sc25_slope_comparison.png`
 - `results/route3_sc25_slope_comparison.pdf`
 - `experiments/XPR-R3-SC25-SLOPE-2026-12-09/`
+
+图件版式采用
+`PR24-MULTITASK-EXTREMA/yubaocailiao/prototype_academic/` 的论文模板：
+左侧完整曲线、右侧峰值放大、独立图例、底部峰值事件表，并显示五 seed
+中位线与 min-max 包络。

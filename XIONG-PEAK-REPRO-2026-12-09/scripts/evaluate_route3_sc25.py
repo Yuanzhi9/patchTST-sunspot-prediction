@@ -14,6 +14,7 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.patches import Rectangle
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +26,124 @@ ARMS = ["r3_0_ssn", "r3_1_ssn_slope"]
 SEEDS = [11, 22, 33, 44, 55]
 EVAL_START = pd.Timestamp("2019-12-01")
 EVAL_END = pd.Timestamp("2025-07-01")
+
+
+def configure_style() -> None:
+    plt.rcParams.update(
+        {
+            "font.family": "DejaVu Sans",
+            "font.size": 8,
+            "axes.labelsize": 9,
+            "axes.linewidth": 0.65,
+            "xtick.major.width": 0.6,
+            "ytick.major.width": 0.6,
+            "xtick.major.size": 3,
+            "ytick.major.size": 3,
+            "pdf.fonttype": 42,
+            "ps.fonttype": 42,
+        }
+    )
+
+
+def style_axis(ax, zoom: bool = False) -> None:
+    ax.grid(axis="y", color="#D9D9D9", lw=0.5, alpha=0.8)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.tick_params(axis="both", labelsize=7.5)
+    ax.xaxis.set_major_locator(
+        mdates.YearLocator(1 if zoom else 2)
+    )
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+    ax.xaxis.set_minor_locator(
+        mdates.MonthLocator(bymonth=[1, 4, 7, 10])
+    )
+    ax.tick_params(axis="x", which="minor", length=1.8, width=0.45)
+
+
+def draw_event_table(
+    ax,
+    rows: list[dict[str, object]],
+    note: str,
+) -> None:
+    ax.axis("off")
+    columns = [
+        "Series",
+        "Peak month",
+        "Peak SSN",
+        "Abs. peak error",
+        "Peak time error",
+    ]
+    x = [0.035, 0.36, 0.53, 0.71, 0.88]
+    y0 = 0.93
+    for xpos, label in zip(x, columns):
+        ax.text(
+            xpos,
+            y0,
+            label,
+            transform=ax.transAxes,
+            fontsize=6.6,
+            fontweight="bold",
+            va="center",
+        )
+    ax.plot([0, 1], [0.79, 0.79], transform=ax.transAxes, color="#666666", lw=0.65)
+    for index, row in enumerate(rows):
+        y = 0.68 - 0.17 * index
+        if index % 2 == 1:
+            ax.add_patch(
+                Rectangle(
+                    (0.0, y - 0.075),
+                    1.0,
+                    0.15,
+                    transform=ax.transAxes,
+                    facecolor="#F5F5F5",
+                    edgecolor="none",
+                    zorder=0,
+                )
+            )
+        values = [
+            row["label"],
+            row["peak_month"],
+            row["peak_ssn"],
+            row["peak_error"],
+            row["time_error"],
+        ]
+        ax.plot(
+            [0.006, 0.027],
+            [y, y],
+            transform=ax.transAxes,
+            color=row["color"],
+            lw=2.0,
+            solid_capstyle="round",
+            clip_on=False,
+        )
+        for column_index, (xpos, value) in enumerate(zip(x, values)):
+            ax.text(
+                xpos,
+                y,
+                value,
+                transform=ax.transAxes,
+                fontsize=6.4,
+                va="center",
+                ha="center" if column_index > 0 else "left",
+                color=row["color"] if column_index == 0 else "#222222",
+            )
+        ax.plot(
+            [0, 1],
+            [y - 0.075, y - 0.075],
+            transform=ax.transAxes,
+            color="#D7D7D7",
+            lw=0.35,
+            zorder=1,
+        )
+    ax.text(
+        0.0,
+        0.01,
+        note,
+        transform=ax.transAxes,
+        fontsize=5.8,
+        color="#555555",
+        va="bottom",
+    )
 
 
 def sha256(path: Path) -> str:
@@ -180,82 +299,192 @@ def main() -> int:
         encoding="utf-8",
     )
 
-    colors = {"r3_0_ssn": "#0072B2", "r3_1_ssn_slope": "#009E73"}
+    configure_style()
+    colors = {"r3_0_ssn": "#0072B2", "r3_1_ssn_slope": "#D55E00"}
     labels = {
         "r3_0_ssn": "PatchTST: smoothed SSN",
         "r3_1_ssn_slope": "PatchTST: smoothed SSN + slope",
     }
-    fig, axes = plt.subplots(
+    linestyles = {"r3_0_ssn": (0, (5, 2)), "r3_1_ssn_slope": "solid"}
+    fig = plt.figure(figsize=(12.2, 6.7))
+    grid = fig.add_gridspec(
+        3,
         2,
-        1,
-        figsize=(11.5, 8.0),
-        gridspec_kw={"height_ratios": [1.0, 1.2]},
-        sharex=False,
+        height_ratios=[5.7, 0.12, 1.48],
+        width_ratios=[1.55, 1],
+        hspace=0.12,
+        wspace=0.22,
     )
+    main_ax = fig.add_subplot(grid[0, 0])
+    zoom_ax = fig.add_subplot(grid[0, 1])
+    legend_ax = fig.add_subplot(grid[1, :])
+    table_ax = fig.add_subplot(grid[2, :])
+    style_axis(main_ax)
+    style_axis(zoom_ax, zoom=True)
+
     for arm, ensemble in ensembles.items():
-        axes[0].plot(
+        line = main_ax.plot(
             ensemble["date"],
             ensemble["ssn_predicted_smoothed"],
             color=colors[arm],
-            lw=2.0,
+            lw=1.8,
+            linestyle=linestyles[arm],
             label=labels[arm],
-        )
-    axes[0].plot(
-        truth["date"],
-        truth["ssn_truth"],
-        color="#111111",
-        lw=2.2,
-        label="Gaussian observed",
-    )
-    axes[0].set_title("SC25 direct forecast")
-    axes[0].set_ylabel("Smoothed SSN")
-    axes[0].set_xlim(pd.Timestamp("2019-11-01"), pd.Timestamp("2030-11-01"))
-    axes[0].grid(alpha=0.25)
-    axes[0].legend(frameon=False, ncol=3, loc="upper right")
-
-    for arm, ensemble in ensembles.items():
-        eval_curve = ensemble.loc[
-            (ensemble["date"] >= EVAL_START) & (ensemble["date"] <= EVAL_END)
-        ]
-        axes[1].plot(
-            eval_curve["date"],
-            eval_curve["ssn_predicted_smoothed"],
+            zorder=5,
+        )[0]
+        main_ax.fill_between(
+            ensemble["date"],
+            ensemble["ensemble_min"],
+            ensemble["ensemble_max"],
             color=colors[arm],
-            lw=2.0,
-            label=labels[arm],
+            alpha=0.10,
+            linewidth=0,
+            zorder=2,
         )
-    axes[1].plot(
+        zoom_ax.plot(
+            ensemble["date"],
+            ensemble["ssn_predicted_smoothed"],
+            color=colors[arm],
+            lw=1.65,
+            linestyle=linestyles[arm],
+            zorder=5,
+        )
+        zoom_ax.fill_between(
+            ensemble["date"],
+            ensemble["ensemble_min"],
+            ensemble["ensemble_max"],
+            color=colors[arm],
+            alpha=0.10,
+            linewidth=0,
+            zorder=2,
+        )
+        peak_row = metrics_frame.loc[
+            (metrics_frame["arm"] == arm) & (metrics_frame["seed"] == "median")
+        ].iloc[0]
+        peak_date = pd.Timestamp(peak_row["predicted_peak_date"])
+        peak_value = float(peak_row["predicted_peak"])
+        for axis in (main_ax, zoom_ax):
+            axis.scatter(
+                peak_date,
+                peak_value,
+                color=colors[arm],
+                s=28,
+                edgecolors="white",
+                linewidth=0.35,
+                zorder=9,
+            )
+
+    main_ax.plot(
         truth["date"],
         truth["ssn_truth"],
         color="#111111",
-        lw=2.2,
+        lw=1.45,
+        label="Gaussian observed",
+        zorder=6,
+    )
+    main_ax.scatter(
+        observed_peak_date,
+        observed_peak,
+        color="#111111",
+        s=32,
+        zorder=8,
+    )
+    zoom_ax.plot(
+        truth["date"],
+        truth["ssn_truth"],
+        color="#111111",
+        lw=1.3,
         label="Gaussian observed",
     )
-    axes[1].scatter(
-        [observed_peak_date],
-        [observed_peak],
+    zoom_ax.scatter(
+        observed_peak_date,
+        observed_peak,
         color="#111111",
-        s=30,
-        zorder=5,
+        s=32,
+        zorder=8,
     )
-    axes[1].annotate(
-        f"{observed_peak:.2f}\n{observed_peak_date:%Y-%m}",
-        (observed_peak_date, observed_peak),
-        xytext=(8, 8),
-        textcoords="offset points",
-        fontsize=8,
+    zoom_ax.set_xlim(
+        observed_peak_date - pd.DateOffset(years=3),
+        observed_peak_date + pd.DateOffset(years=3),
     )
-    axes[1].set_title("Observed evaluation segment")
-    axes[1].set_ylabel("Smoothed SSN")
-    axes[1].set_xlim(EVAL_START, EVAL_END)
-    axes[1].grid(alpha=0.25)
-    axes[1].legend(frameon=False, ncol=3, loc="upper left")
-    axes[1].xaxis.set_major_locator(mdates.YearLocator(2))
-    axes[1].xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
-    fig.tight_layout()
+    zoom_ax.set_ylim(bottom=0)
+    zoom_ax.set_xlabel("Year", fontsize=7.7)
+    main_ax.set_xlim(pd.Timestamp("2019-12-01"), pd.Timestamp("2030-11-01"))
+    main_ax.set_ylim(bottom=0)
+    main_ax.set_ylabel("Gaussian-smoothed SSN")
+    main_ax.text(
+        0.01,
+        0.97,
+        "Direct forecast | no peak correction",
+        transform=main_ax.transAxes,
+        fontsize=7.2,
+        va="top",
+        color="#444444",
+        bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.82, "pad": 1.5},
+    )
+    fig.text(
+        0.07,
+        0.975,
+        "SC25 route 3: observed curve and five-seed model medians",
+        ha="left",
+        va="top",
+        fontsize=10.5,
+        fontweight="bold",
+        fontfamily="DejaVu Sans",
+    )
+    fig.subplots_adjust(top=0.88, bottom=0.035, left=0.065, right=0.985)
+    legend_ax.axis("off")
+    handles = [
+        plt.Line2D([], [], color="#111111", lw=1.45, label="Observed"),
+        plt.Line2D(
+            [], [], color=colors["r3_0_ssn"], lw=1.8,
+            linestyle=linestyles["r3_0_ssn"], label=labels["r3_0_ssn"]
+        ),
+        plt.Line2D(
+            [], [], color=colors["r3_1_ssn_slope"], lw=1.8,
+            linestyle=linestyles["r3_1_ssn_slope"], label=labels["r3_1_ssn_slope"]
+        ),
+    ]
+    legend_ax.legend(
+        handles=handles,
+        loc="center",
+        ncol=3,
+        frameon=False,
+        fontsize=7.4,
+    )
+    table_rows = [
+        {
+            "label": "Observed",
+            "peak_month": f"{observed_peak_date:%Y-%m}",
+            "peak_ssn": f"{observed_peak:.1f}",
+            "peak_error": "—",
+            "time_error": "—",
+            "color": "#111111",
+        }
+    ]
+    for arm in ARMS:
+        row = metrics_frame.loc[
+            (metrics_frame["arm"] == arm) & (metrics_frame["seed"] == "median")
+        ].iloc[0]
+        table_rows.append(
+            {
+                "label": labels[arm],
+                "peak_month": row["predicted_peak_date"][:7],
+                "peak_ssn": f"{float(row['predicted_peak']):.1f}",
+                "peak_error": f"{float(row['peak_abs_error']):.1f}",
+                "time_error": f"{int(row['peak_time_error_months'])} months",
+                "color": colors[arm],
+            }
+        )
+    draw_event_table(
+        table_ax,
+        table_rows,
+        "Shaded bands: min-max across five seeds. Curves: five-seed median. "
+        "Route 4 peak correction was not applied.",
+    )
     png = RESULT_DIR / "route3_sc25_slope_comparison.png"
     pdf = RESULT_DIR / "route3_sc25_slope_comparison.pdf"
-    fig.savefig(png, dpi=220)
+    fig.savefig(png, dpi=600, bbox_inches="tight", facecolor="white")
     fig.savefig(pdf)
     plt.close(fig)
 
