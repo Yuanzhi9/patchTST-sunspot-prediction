@@ -11,6 +11,7 @@
 | 分支 | worktree 路径 | 用途 | 文档 | 状态 |
 |---|---|---|---|---|
 | **`EXP-17-stage1`** | `/output/patchTST-sunspot-prediction` | **唯一主线**：状态 + 账本 + 已定论结果（12 条线内容全并入） | ✅ 最新 | 🟢 **推荐入口** |
+| `xiong-peak-repro-2026-12-09` | `/output/patchTST-sunspot-prediction-xiong-repro` | 独立子项目：Xiong 论文复现 + PatchTST SC24/25/26 对照 | 子项目 `docs/README.md` | 🟡 待合并 |
 | `GPU-basemodel-search` | `/output/GPU-basemodel` | **工作线**：GPU 基模探索（lr / bs 等） | 落后主线 1 个提交（方案 C：状态只在主线读写） | 🟢 实验用 |
 | `BASE-2026-11-M` | `/output/BASE-2026-11-M` | **工作线**：2026-10 月均数据上的 24 月基线；顺序块五折调参 | 预案：`plan_base_2026-11_monthly_cv5.md` | 🟡 待执行 |
 | `main` | — | **临时/遗留标签**（2026-08-10 冻结） | ❌ 旧 | ⚪ 暂不管（景修 10-11 决定） |

@@ -10,6 +10,7 @@
 | 实验操作规程（SOP） | [`project_docs/experiment_SOP.md`](project_docs/experiment_SOP.md) |
 | 全部实验历史 | [`project_docs/experiment_history.md`](project_docs/experiment_history.md) |
 | 项目路线图 | [`project_docs/project_roadmap.md`](project_docs/project_roadmap.md) |
+| Xiong 论文复现与 SC24/25/26 对照 | [`XIONG-PEAK-REPRO-2026-12-09/README.md`](XIONG-PEAK-REPRO-2026-12-09/README.md) |
 
 ## 代码结构
 
@@ -20,6 +21,7 @@
 | `preprocessing/` | 数据预处理脚本 |
 | `literature/` | 14 篇文献 PDF + 阅读笔记 |
 | `project_docs/` | 项目文档、实验记录、模板 |
+| `XIONG-PEAK-REPRO-2026-12-09/` | 独立复现子项目：数据、PatchTST 实验、报告和留档 |
 
 ## 环境
 

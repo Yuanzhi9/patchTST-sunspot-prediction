@@ -1,0 +1,259 @@
+\documentclass[UTF8,a4paper,11pt]{ctexart}
+
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\graphicspath{{../results/}{./}}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!45!black,
+  urlcolor=blue!45!black,
+  citecolor=blue!45!black
+}
+\captionsetup{font=small,labelfont=bf}
+
+\title{PatchTST 直接预报太阳活动周 25：\\先兆参数与纯平滑序列对照}
+\author{实验编号：XPR25-R1-RAMASWAMY-2026-12-09}
+\date{2026年12月9日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本报告比较三种输入方案对 PatchTST 直接预报 SC25 的影响。三组模型使用
+相同的 132 个月 raw SSN 输入、相同的 SC12--SC24 监督目标、相同网络结构、
+相同训练预算和相同随机种子；差异仅来自四个周期条件。论文锚点组直接使用
+正式论文表值；因果组从截至各周期起报时刻的观测数据重新构造，采用中心
+Gaussian 反射边界和 Ramaswamy 年均轮廓偏度；纯序列组只输入平滑 SSN。
+主评价使用同口径 Gaussian 平滑
+真值，完整滤波窗口有效至 2025 年 7 月。结果显示，两组五 seed 中位峰值分别为
+154.48、156.50 和 152.35，论文锚点组整体误差略低，因果组更接近实际峰值。
+纯序列组误差最大。旧版本中
+约 40 SSN 的异常断层不再出现。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{研究目标与边界}
+
+本研究只处理路线 1：直接预测 SC25 完整轮廓，不构建峰值修正分支，不进行
+SC22--SC24 周期验证，也不使用 SC25 事后真值选择模型、超参数或随机种子。
+
+训练设置为：
+\begin{verbatim}
+目标周期      SC12-SC24，共 13 个周期
+输入长度      132 个月
+预测长度      132 个月
+输入序列      ssn_raw 的 log1p
+监督目标      ssn_gaussian 的 log1p
+\end{verbatim}
+
+历史监督标签只使用不晚于 SC25 起报时刻 2019 年 11 月的月份。SC25 的后续
+真值只在预测文件锁定后读取，用于评价。
+
+\section{数据与因果边界}
+
+训练和先兆量构造使用项目内构建的原始 SSN 与 aa 数据；事后评价使用
+WDC-SILSO V2.0 官方月均数据。因果条件遵循以下规则：
+
+\begin{enumerate}
+  \item 每个目标周期只读取截至其起始谷值月的 raw SSN；
+  \item 在截断序列末端使用 reflection padding；
+  \item 对补边后的序列应用中心 Gaussian 滤波，\(\sigma=3.6\)，截断半径
+  \(4\sigma=15\) 个月；
+  \item aa 使用截至四年前兆窗口末月的中心 tapered 13-month 平滑；
+  \item 上一周期偏度使用周期内日历年均值：
+  \begin{equation}
+    \gamma =
+    \frac{\sum_{i=1}^{N}(X_i-\bar X)^3}
+    {(N-1)s^3};
+  \end{equation}
+  \item 所有特征记录最早可用日期，且不得晚于对应起报时刻。
+\end{enumerate}
+
+SC25 的两种条件输入如下：
+
+\begin{table}[H]
+\centering
+\caption{SC25 周期条件输入}
+\begin{tabular}{lcc}
+\toprule
+条件 & 论文锚点 & 因果重算 \\
+\midrule
+\texttt{aa\_max\_prev} & 21.5309 & 21.5396 \\
+\texttt{skewness\_prev} & 0.2521 & 0.1618 \\
+\texttt{ri\_max\_prev} & 115.3522 & 115.1803 \\
+\texttt{ri\_min\_target} & 2.1271 & 1.4761 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{sc24_dataset_used_academic.pdf}
+  \caption{SC25 因果预报实际使用的 SC24 数据。左侧为 raw 月均 SSN 与
+  中心 Gaussian 轮廓；右侧为 SC24 最后四年的 aa 和中心 tapered 13-month
+  平滑；底部为由这些曲线得到的四个条件值。}
+  \label{fig:sc24-dataset}
+\end{figure}
+
+\section{PatchTST 模型与训练}
+
+两组模型共用以下结构：
+
+\begin{verbatim}
+input length       132
+patch length       11
+patch stride       11
+patch count        12
+d_model            64
+attention heads    4
+encoder layers     2
+feed-forward dim   128
+parameters         178,628
+horizon            132
+\end{verbatim}
+
+四个周期条件通过 FiLM 调制 patch 表示。输入 scaler 和条件 scaler 都只在
+训练周期拟合。损失函数为
+\begin{equation}
+\mathcal L =
+\mathcal L_{\mathrm{masked\ MSE}}
++ 0.25\mathcal L_{\mathrm{peak}}
++ 0.01\mathcal L_{\mathrm{smooth}}.
+\end{equation}
+
+使用 AdamW，固定 1500 epoch，随机种子为
+\texttt{11, 22, 33, 44, 55}。每个种子单独留档，最终曲线报告五 seed 中位
+曲线和 min--max 包络。
+
+\section{评价真值}
+
+主真值使用与模型目标相同的中心 Gaussian \(\sigma=3.6\) 处理：
+\begin{verbatim}
+SILSO raw monthly SSN
+-> centered Gaussian sigma=3.6
+-> complete kernel window only
+\end{verbatim}
+
+因此主评价区间为 2019 年 12 月至 2025 年 7 月，共 68 个月。
+
+WDC-SILSO 官方 13-month tapered-boxcar 平滑值可到 2026 年 4 月，共 77
+个评价月。它采用不同的平滑定义，仅作为稳健性对照。
+
+\clearpage
+\section{结果}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{patchtst_sc25_threeway_comparison_academic.pdf}
+  \caption{SC25 直接预报对比。左侧为完整预测范围，右侧为峰值区域放大；
+  阴影为五 seed min--max 包络。黑线为同口径 Gaussian 平滑观测；蓝、橙、
+  绿线分别为论文锚点组、因果先兆组和仅平滑 SSN 组的五 seed 中位曲线。}
+  \label{fig:sc25-main}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{SC25 同口径 Gaussian 平滑真值评价}
+\begin{tabular}{lccccc}
+\toprule
+模型/数据 & 峰值 & 峰时 & MAE & RMSE & Bias \\
+\midrule
+Gaussian 平滑观测 & 160.74 & 2024-08 & -- & -- & -- \\
+PatchTST，论文锚点 & 154.48 & 2024-01 & 12.59 & 15.70 & +4.73 \\
+PatchTST，因果输入 & 156.50 & 2024-01 & 13.93 & 16.65 & +7.82 \\
+PatchTST，仅平滑 SSN & 152.35 & 2023-09 & 14.52 & 16.71 & +7.38 \\
+Xiong et al. 2021 & 140.16 & 2024-03 & -- & -- & -- \\
+Lu et al. 2022 & 145.24 & 2024-10 & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{官方 13-month 平滑稳健性检查}
+\begin{tabular}{lccc}
+\toprule
+模型 & MAE & RMSE & Bias \\
+\midrule
+PatchTST，论文锚点 & 11.56 & 14.66 & +4.02 \\
+PatchTST，因果输入 & 12.52 & 15.51 & +6.88 \\
+PatchTST，仅平滑 SSN & 13.56 & 15.94 & +5.68 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+种子峰值范围为：
+\begin{itemize}
+  \item 论文锚点组：151.08--162.35；
+  \item 因果输入组：157.79--172.57。
+  \item 仅平滑 SSN 组：152.93--166.32。
+\end{itemize}
+
+\section{讨论}
+
+论文锚点组 MAE 和 RMSE 略低，说明正式论文表中的先兆量具有较强解释力。
+因果组峰值更接近实际平滑观测，但整体正偏差更大，表明模型在上升段和峰后段
+存在高估。
+
+仅平滑 SSN 的模型在 MAE、RMSE 和峰值上均弱于两组带先兆参数的模型。平滑序列
+能够恢复周期轮廓，但不能完全替代额外的周期先兆信息。
+
+两组峰时均为 2024 年 1 月，比 Gaussian 平滑观测的 2024 年 8 月早约 7 个月。
+当前主要剩余误差不是峰值量级，而是峰时偏早和峰顶附近轮廓形态。
+
+修正中心 Gaussian 边界和 Ramaswamy 年均轮廓偏度后，因果输入不再产生异常
+低峰。旧版本中的单边核和月序列偏度不能用于主结论。
+
+\section{限制}
+
+\begin{enumerate}
+  \item 当前评价覆盖 68 个月，包含上升段、峰值和部分下降段，但未覆盖完整
+  SC25；
+  \item 训练集只有 13 个完整历史周期，种子离散仍然明显；
+  \item 论文锚点分支不是严格实时输入，只作为论文口径对照；
+  \item 未进行周期验证，模型选择流程不能基于 SC22--SC24 或 SC25 真值调参；
+  \item 2026 年 1--4 月的官方 13m 平滑值仍为 provisional，稳健性结果可能
+  随 SILSO 修订变化。
+\end{enumerate}
+
+\section{复现入口}
+
+\begin{verbatim}
+python3 scripts/build_patchtst_datasets_ramaswamy.py
+python3 scripts/audit_patchtst_leakage.py \
+  --experiment-id XPR25-R1-SEQONLY-2026-12-09
+python3 scripts/train_patchtst_sc25.py \
+  --experiment-id XPR25-R1-SEQONLY-2026-12-09 \
+  --arm paper --seeds 11 22 33 44 55 --epochs 1500
+python3 scripts/train_patchtst_sc25.py \
+  --experiment-id XPR25-R1-SEQONLY-2026-12-09 \
+  --arm causal_ramaswamy --seeds 11 22 33 44 55 --epochs 1500
+python3 scripts/train_patchtst_sc25.py \
+  --experiment-id XPR25-R1-SEQONLY-2026-12-09 \
+  --arm seq_only_smooth --seeds 11 22 33 44 55 --epochs 1500
+python3 scripts/evaluate_and_plot_patchtst_sc25.py \
+  --experiment-id XPR25-R1-SEQONLY-2026-12-09 \
+  --arm-a paper --arm-b causal_ramaswamy \
+  --arm-c seq_only_smooth --output-prefix patchtst_sc25_threeway
+python3 scripts/plot_patchtst_sc25_threeway_comparison.py
+\end{verbatim}
+
+\section{结论}
+
+V3 结果表明，在统一数据和中心 Gaussian 口径后，PatchTST 的两种先兆输入
+都达到了合理量级。论文锚点组整体误差略低；因果输入组更接近实际峰值，但
+峰顶平台和峰后段存在高估。纯平滑 SSN 序列整体误差最大，说明额外先兆参数
+仍有增益。当前结果可作为路线 1 的正式初版结果，但仍需在获得完整 SC25
+下降段后继续检验。
+
+\end{document}

@@ -1,0 +1,63 @@
+{
+  "experiment_id": "XPR25-R1-SEQONLY-2026-12-09",
+  "arm": "paper",
+  "seed": 44,
+  "epochs": 1500,
+  "smoke": false,
+  "optimizer": "AdamW",
+  "learning_rate": 0.002,
+  "weight_decay": 0.0001,
+  "architecture": {
+    "seq_len": 132,
+    "horizon": 132,
+    "patch_len": 11,
+    "stride": 11,
+    "d_model": 64,
+    "n_heads": 4,
+    "n_layers": 2
+  },
+  "training_cycles": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+  ],
+  "condition_features": [
+    "aa_max_prev",
+    "skewness_prev",
+    "ri_max_prev",
+    "ri_min_target"
+  ],
+  "target_series": "ssn_gaussian",
+  "input_series": "ssn_raw",
+  "forecast_origin": "2019-11-01",
+  "forecast_start": "2019-12-01",
+  "forecast_end": "2030-11-01",
+  "scalers": {
+    "input_mean": 3.9506852626800537,
+    "input_std": 1.2118291854858398,
+    "target_mean": 4.034780979156494,
+    "target_std": 0.9840317964553833,
+    "condition_mean": [
+      25.474830627441406,
+      0.3733615577220917,
+      185.59228515625,
+      8.783417701721191
+    ],
+    "condition_std": [
+      6.295357704162598,
+      0.13755716383457184,
+      50.22991943359375,
+      4.884251594543457
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "experiment_id": "XPR26-R1-SMOOTH-2026-12-09",
+  "status": "diagnostic_only_leakage_boundary",
+  "scope": {
+    "description": "SC26 scenario forecast from the latest available smoothed SSN",
+    "extra_precursors": false,
+    "scenario_label": "scenario from 2026-04; SC26 start is not yet observed"
+  },
+  "data": {
+    "source": "/output/BASE-2026-11-M-P132/PatchTST_supervised/dataset/sunspot_with_cycle_smoothed13_2026-04.csv",
+    "forecast_origin": "2026-04",
+    "input_months": 132,
+    "output_months": 240,
+    "forecast_end": "2046-04",
+    "training_origin_rule": "historical cycle peak + 18 months",
+    "training_cycles": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24
+    ]
+  },
+  "model": {
+    "conditioned": false,
+    "patch_len": 11,
+    "stride": 11,
+    "d_model": 64,
+    "n_heads": 4,
+    "n_layers": 2,
+    "parameters": 169988
+  },
+  "training": {
+    "epochs": 1500,
+    "seeds": [
+      11,
+      22,
+      33,
+      44,
+      55
+    ]
+  },
+  "turning_point_rules": {
+    "trough_search_months": 84,
+    "peak_search_after_trough_start": 24,
+    "peak_search_after_trough_end": 108
+  }
+}

@@ -1,0 +1,22 @@
+# SC24 三组重训清单
+
+运行目录：
+
+```text
+20261209T123734Z_paper_full/
+20261209T123734Z_causal_ramaswamy_full/
+20261209T123734Z_seq_only_smooth_full/
+```
+
+关键产物 SHA256：
+
+```text
+results/patchtst_sc24_threeway_academic.png
+  cbfa86ff308362706c3cd1c8ed415566c371fe7154e530a1b43b594f881a5ba6
+results/patchtst_sc24_threeway_academic.pdf
+  be692e587817c1e325f269f32357b7704041a1cdf15a12c6a3e28bd0e8291dce
+results/patchtst_sc24_threeway_metrics.csv
+  4ad7d2dedf7de8268af227d7ab044bbc24e179c6e838b07fc547dc008dbefb2e
+results/patchtst_sc24_threeway_evaluation.json
+  88d98ee1e2159168d81a14f915c4631f3a1500012d9461daf3c960cd3280e1a4
+```

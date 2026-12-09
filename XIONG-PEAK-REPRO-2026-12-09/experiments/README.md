@@ -1,0 +1,19 @@
+# 实验档案
+
+本目录保存 PatchTST 实验的冻结配置、运行日志、哈希和产物索引。
+
+当前现役实验：
+
+- SC25 三组对照：[XPR25-R1-SEQONLY-2026-12-09](XPR25-R1-SEQONLY-2026-12-09/README.md)
+- SC24 三组回测：[XPR24-R1-SMOOTH-2026-12-09](XPR24-R1-SMOOTH-2026-12-09/README.md)
+- SC26 方法演示：[XPR26-R1-SMOOTH-2026-12-09](XPR26-R1-SMOOTH-2026-12-09/README.md)
+
+已替代：
+
+- `XPR25-R1-2026-12-09`
+- `XPR25-R1-REFLECT-2026-12-09`
+
+权威状态见 [项目状态](../docs/PROJECT_STATUS_2026-12-09.md)。
+
+清理记录见
+[清理完成记录](../docs/CLEANUP_CANDIDATES_2026-12-09.md)。

@@ -1,0 +1,149 @@
+{
+  "audit": "patchtst_leakage_preflight",
+  "status": "PASS",
+  "training_allowed": true,
+  "experiment_id": "XPR25-R1-RAMASWAMY-2026-12-09",
+  "config_path": "experiments/XPR25-R1-RAMASWAMY-2026-12-09/config.json",
+  "config_sha256": "533c0f6152c1ae7376570fc05a3b46f7eabf3add3d07b870ba0b17c19553c5c3",
+  "inputs": {
+    "data/monthly_ssn_1867-02_2020-10.csv": "b714528d339d74ac312dd6378ae4ef943ce147c4d949efe55f82a878cc527459",
+    "data/cycle_features_11_24.csv": "8734a31c01de74ec0f1edb139647bdcb25f5688c508e575cb3642d3a2819927d",
+    "data/xiong_2021_sc25_causal_ramaswamy_input.csv": "bdf57fe5530d509372d003dbea0722922e274eb49dbb1197bdd6ff62944dc59c"
+  },
+  "failed_checks": [],
+  "checks": {
+    "forecast_window_alignment": {
+      "status": "PASS",
+      "message": "History ends at the origin and targets immediately follow it.",
+      "history_start": "2008-12-01",
+      "expected_history_start": "2008-12-01",
+      "history_end": "2019-11-01",
+      "origin": "2019-11-01",
+      "target_start": "2019-12-01",
+      "target_end": "2030-11-01",
+      "target_months": 132,
+      "expected_target_months": 132
+    },
+    "sc25_origin_marker": {
+      "status": "PASS",
+      "message": "The origin is one unique SC25 Gaussian minimum month.",
+      "matched_rows": 1,
+      "cycle": 25.0,
+      "gaussian_min_flag": true
+    },
+    "training_cycles_and_labels": {
+      "status": "PASS",
+      "message": "Complete-cycle historical labels are available for every registered cycle.",
+      "requested_cycles": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "actual_cycles": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "missing_training_labels": []
+    },
+    "future_free_sequence_input": {
+      "status": "PASS",
+      "message": "Model inputs use raw SSN and reject centered Gaussian smoothing.",
+      "input_series": "ssn_raw",
+      "centered_smoothed_input_allowed": false
+    },
+    "previous_cycle_feature_availability": {
+      "status": "PASS",
+      "message": "Previous-cycle aa/skew/RI-max inputs are dated no later than the origin.",
+      "context_cycle": 24,
+      "feature_availability_end": "2019-10-01",
+      "origin": "2019-11-01"
+    },
+    "target_cycle_ri_min_available": {
+      "status": "PASS",
+      "message": "The target-cycle start value is available at the registered origin.",
+      "target_cycle": 25,
+      "ri_min_target": 1.4761021213506884
+    },
+    "causal_precursor_artifact": {
+      "status": "PASS",
+      "message": "D1 requires one causal precursor artifact with every feature available by the origin.",
+      "causal_regeneration_required": true,
+      "causal_feature_path": "data/xiong_2021_sc25_causal_ramaswamy_input.csv",
+      "artifact_exists": true,
+      "errors": [],
+      "details": {
+        "context_cycle": 24,
+        "target_cycle": 25,
+        "origin_date": "2019-11-01",
+        "required_features": [
+          "aa_max_prev",
+          "skewness_prev",
+          "ri_max_prev",
+          "ri_min_target"
+        ],
+        "availability_dates": {
+          "aa_available_at": "2015-12-01",
+          "skewness_available_at": "2019-11-01",
+          "ri_max_available_at": "2014-03-01",
+          "ri_min_available_at": "2019-11-01"
+        }
+      },
+      "source_input_file_uses_paper_anchors": false
+    },
+    "preprocessing_boundary": {
+      "status": "PASS",
+      "message": "Scalers fit training cycles only and imputation cannot use future data.",
+      "scaler_fit_scope": "training_cycles_only",
+      "imputation_future_allowed": false
+    },
+    "forbidden_input_scan": {
+      "status": "PASS",
+      "message": "No registered model input name appears on the forbidden list.",
+      "forbidden_inputs": [
+        "full_sc25_aa_max",
+        "full_sc25_skewness",
+        "sc25_post_origin_observation",
+        "ssn_gaussian",
+        "target_ri_max"
+      ],
+      "registered_model_inputs": [
+        "aa_max_prev",
+        "ri_max_prev",
+        "ri_min_target",
+        "skewness_prev",
+        "ssn_raw"
+      ],
+      "forbidden_inputs_used": []
+    },
+    "evaluation_separation": {
+      "status": "PASS",
+      "message": "Predictions must be locked before SC25 truth and truth cannot tune the model.",
+      "prediction_lock_before_evaluation": true,
+      "sc25_truth_tuning": false,
+      "cycle_validation": false
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "experiment_id": "XPR25-R1-REFLECT-2026-12-09",
+  "status": "preregistered_reflect_boundary_rerun",
+  "scope": {
+    "route": 1,
+    "description": "corrected causal Gaussian comparison for direct SC25 forecast",
+    "cycle_validation": false,
+    "sc25_truth_tuning": false
+  },
+  "data": {
+    "monthly_ssn_path": "data/monthly_ssn_1867-02_2020-10.csv",
+    "cycle_features_path": "data/cycle_features_11_24.csv",
+    "sc25_input_path": "data/xiong_2021_sc25_causal_reflect_input.csv",
+    "training_cycles": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24
+    ],
+    "target_training_cycles": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24
+    ],
+    "history_months": 132,
+    "input_series": "ssn_raw",
+    "centered_smoothed_input_allowed": false,
+    "historical_target_series": "ssn_gaussian"
+  },
+  "forecast": {
+    "origin_cycle": 25,
+    "origin_month": "2019-11",
+    "history_start": "2008-12",
+    "history_end": "2019-11",
+    "target_start": "2019-12",
+    "target_end": "2030-11",
+    "horizon_months": 132
+  },
+  "arms": {
+    "D1_precursor": {
+      "training_feature_path": "data/xiong_2021_causal_reflect_precursors_12_25.csv",
+      "sequence_features": [
+        "ssn_raw"
+      ],
+      "condition_features": [
+        "aa_max_prev",
+        "skewness_prev",
+        "ri_max_prev",
+        "ri_min_target"
+      ],
+      "causal_regeneration_required": true,
+      "paper_anchor_allowed_for_input": false,
+      "leakage_free": true
+    },
+    "paper_reference": {
+      "training_feature_path": "data/xiong_2021_paper_precursors_12_25.csv",
+      "paper_anchor_allowed_for_input": true,
+      "leakage_free": false
+    }
+  },
+  "training": {
+    "seeds": [
+      11,
+      22,
+      33,
+      44,
+      55
+    ],
+    "epochs": 1500,
+    "scaler_fit_scope": "training_cycles_only",
+    "imputation_future_allowed": false,
+    "seed_aggregation": [
+      "report_all",
+      "median_curve"
+    ],
+    "architecture": {
+      "patch_len": 11,
+      "stride": 11,
+      "d_model": 64,
+      "n_heads": 4,
+      "n_layers": 2
+    }
+  },
+  "leakage": {
+    "feature_available_at_or_before": "2019-11",
+    "prediction_lock_before_evaluation": true,
+    "causal_feature_path": "data/xiong_2021_sc25_causal_reflect_input.csv",
+    "causal_training_feature_path": "data/xiong_2021_causal_reflect_precursors_12_25.csv",
+    "forbidden_model_inputs": [
+      "ssn_gaussian",
+      "target_ri_max",
+      "sc25_post_origin_observation",
+      "full_sc25_skewness",
+      "full_sc25_aa_max"
+    ]
+  },
+  "evaluation_truth": {
+    "primary": {
+      "definition": "Centered Gaussian sigma=3.6 reflect-boundary filter",
+      "start": "2019-12",
+      "end": "2025-07",
+      "months": 68
+    },
+    "robustness": {
+      "definition": "WDC-SILSO official 13-month tapered-boxcar smoothing",
+      "start": "2019-12",
+      "end": "2026-04",
+      "months": 77
+    }
+  }
+}

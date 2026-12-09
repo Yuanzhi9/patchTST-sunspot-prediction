@@ -1,0 +1,20 @@
+# SC26 直接预测实验清单
+
+运行：
+
+```text
+20261209T130404Z_seq_only_smooth_full
+```
+
+关键产物 SHA256：
+
+```text
+results/sc26_smooth_only_raw_forecast.png
+  7086a6194fa3559af72c64a1046f2a8e77a38b1d75b54c219d744545470c1be3
+results/sc26_smooth_only_raw_forecast.pdf
+  624646e09410d8ac49ec10ff97fadabb9af5c20909356263857e1cdde4695301
+results/sc26_smooth_only_direct_forecast.csv
+  bedef84117ef9e1cc495221d4bd3d028fb1bab70ec774530f4d9c6c8bf31472f
+results/sc26_smooth_only_raw_forecast.json
+  53e0dab6924575798105ead2258c95b909db25a46252d56aca7384922497131f
+```

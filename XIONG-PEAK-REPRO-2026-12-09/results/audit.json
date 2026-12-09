@@ -1,0 +1,162 @@
+{
+  "project": "XIONG-PEAK-REPRO-2026-12-09",
+  "status": "PASS_WITH_WARNINGS",
+  "formal_sources": {
+    "2021": "10.1093/mnras/stab1159",
+    "2022": "10.3847/1538-4357/ac3488"
+  },
+  "inputs": {
+    "/output/data-aa/1867_today.csv": "ed8c72d358c6fa156b8df941f0503e862e2d84cc49ea782802d38b2a414c0992",
+    "/output/data-aa/aa_data.txt": "4f412c882d6715db43ac9ebec556986bee4d91137d6502c5c0f3f9fe8607b809"
+  },
+  "outputs": {
+    "cycle_features_11_24.csv": "8734a31c01de74ec0f1edb139647bdcb25f5688c508e575cb3642d3a2819927d",
+    "daily_aa_1869-01-01_2020-05-01.csv": "02e8e4b64008389fb1aa8d42e17ab21745b82499fb11e09f3c8eb8dc7048a1d0",
+    "monthly_aa_1869-01_2020-05.csv": "559f8631f333c44c9dd532b845c29065317cbd459b0ce8bddbc00fbf74013220",
+    "monthly_ssn_1867-02_2020-10.csv": "b714528d339d74ac312dd6378ae4ef943ce147c4d949efe55f82a878cc527459",
+    "xiong_2021_peak_training_samples_12_24.csv": "1c134f5e64acc7ea4968728328dae480df33fa51afb939bb63de9a6ecc92002c",
+    "xiong_2021_sc25_input.csv": "e1343d2c5bd601cdb982b908d9f63ee3ecc8e9146509a07e493b6fab9488a954",
+    "xiong_2022_sc25_shape_input.csv": "ac12ae9ce662926a8094e6248fb0f48b8891ea480ff5d00356b71983690fa659",
+    "xiong_2022_shape_training_samples_12_24.csv": "04acc74eb951cb416e884e9f437ea1450256e2f5c0649dbbd068617e9785d74b",
+    "aa_max_candidate_comparison.csv": "707e7d97c8d97d9e37ee675b836e62013c44d0454b619ed9d06f3c6379d43c87",
+    "formal_prediction_anchors.csv": "50fb3e1319a70c950f254d9b4928e25bb57bb17b97a78caffb21373ec3317fcb",
+    "xiong_2021_peak_reproduction.csv": "e1aa7e2b2276696988066134fce7e78179980361d6202aec54fda16b199eff2b",
+    "xiong_2021_regression_coefficients.csv": "4d4cc3c27810aec1a7401ec20b0a6000d8daf8f6d0aa8c0ec58f57cbb2ad42e6",
+    "xiong_2021_sc25_curve.csv": "4a7b4f135ac2a0852367b7641809a1af437c2ae4149a43393b4a90ae14c04c13",
+    "xiong_2022_sc25_curve.csv": "3cf48c99d20ed89fb0f6fe382deecf918cb7d54c61e2035cda06e635b8550c23"
+  },
+  "checks": {
+    "ssn_row_count": {
+      "status": "PASS",
+      "observed": 1845,
+      "expected": 1845
+    },
+    "ssn_month_uniqueness": {
+      "status": "PASS",
+      "unique_months": 1845
+    },
+    "ssn_date_range": {
+      "status": "PASS",
+      "observed": [
+        "1867-02-01",
+        "2020-10-01"
+      ],
+      "expected": [
+        "1867-02-01",
+        "2020-10-01"
+      ]
+    },
+    "ssn_monotonic_monthly_spacing": {
+      "status": "PASS"
+    },
+    "gaussian_flags": {
+      "status": "PASS",
+      "cycle_minima": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ]
+    },
+    "paper_ri_min": {
+      "status": "PASS",
+      "max_abs_diff": 3.999999975690116e-08
+    },
+    "paper_ri_max": {
+      "status": "PASS",
+      "max_abs_diff": 0.047994500000001494,
+      "note": "Paper prints RI_max to one decimal or reproduces SC24 to six decimals."
+    },
+    "paper_cycle_durations": {
+      "status": "PASS",
+      "max_abs_diff_years": 0.05000000000000071,
+      "note": "Includes agreement within the paper's one-decimal rounding."
+    },
+    "aa_record_count": {
+      "status": "PASS",
+      "observed": 442184,
+      "expected": 442184
+    },
+    "aa_date_range": {
+      "status": "PASS",
+      "observed": [
+        "1869-01-01 00:00:00",
+        "2020-05-01 00:00:00"
+      ]
+    },
+    "aa_missing_999": {
+      "status": "PASS",
+      "missing_values": 0
+    },
+    "aa_window_coverage": {
+      "status": "PASS"
+    },
+    "paper_aa_max_recomputation": {
+      "status": "WARN",
+      "mean_abs_diff": 10.592916620759272,
+      "smoothed_13m_mean_abs_diff": 2.059227442546197,
+      "note": "The formal-paper table is retained as the exact anchor. Daily, monthly, calendar-year, 3/6/12/13-month smoothed maxima are retained; none is silently treated as the paper's exact input."
+    },
+    "paper_skewness_recomputation": {
+      "status": "WARN",
+      "raw_mean_abs_diff": 0.15210621952186723,
+      "gaussian_mean_abs_diff": 0.18752580781420947,
+      "note": "The papers do not state the complete skewness algorithm. Published skewness is therefore an anchor-only field."
+    },
+    "ramaswamy_skew_recomputation": {
+      "status": "WARN",
+      "raw_annual_mean_abs_diff": 0.10759957772237073,
+      "gaussian_annual_mean_abs_diff": 0.11722094919233891,
+      "note": "Ramaswamy-style third moment is computed on calendar-year mean SSN inside each minimum-to-minimum cycle."
+    },
+    "ramaswamy_relation": {
+      "status": "WARN",
+      "raw_annual_implied_skew_mean_abs_diff": 0.08670158308121255,
+      "gaussian_annual_implied_skew_mean_abs_diff": 0.08301254963992924,
+      "relation": "gamma + 0.37 * mu = 0.80"
+    },
+    "xiong2021_peak_reproduction": {
+      "status": "PASS",
+      "max_abs_diff": 0.012513939643284289
+    },
+    "formal_curve_peak_anchors": {
+      "status": "PASS",
+      "max_abs_diff": 0.06118199653943179
+    },
+    "model_ready_sample_counts": {
+      "status": "PASS",
+      "xiong_2021_training": 13,
+      "xiong_2021_sc25_input": 1,
+      "xiong_2022_training": 13,
+      "xiong_2022_sc25_input": 1
+    },
+    "shape_curve_fit": {
+      "status": "PASS",
+      "observed_mean_r": 0.989980138720138,
+      "observed_mean_r2": 0.9800740815563137,
+      "paper_reported_mean_r": 0.9918,
+      "note": "The published shape parameters reproduce the SC25 peak anchor, and the paper's R is sqrt(1-SSE/SST), not R^2. The remaining difference is consistent with three-decimal table rounding."
+    },
+    "paper_2022_s1_s2_consistency": {
+      "status": "WARN",
+      "s1_from_table5_formula": 0.8743296610196001,
+      "s1_from_table6": 0.812,
+      "s1_absolute_difference": 0.062329661019600024,
+      "s2_from_table5_formula": -0.6083706836,
+      "s2_from_table6": 0.331,
+      "s2_absolute_difference": 0.9393706836,
+      "policy": "Record the inconsistency. Use Tables 2, 4, and 6 as the authoritative published anchors; do not overwrite them with the Table 5 formula recomputation."
+    }
+  }
+}
