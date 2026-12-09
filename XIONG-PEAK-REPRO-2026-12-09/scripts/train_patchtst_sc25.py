@@ -78,16 +78,20 @@ class PatchTSTConditioned(nn.Module):
         n_layers: int = 2,
         d_ff: int = 128,
         dropout: float = 0.1,
+        in_channels: int = 1,
         cond_dim: int = 4,
         conditioned: bool = True,
     ) -> None:
         super().__init__()
         if (seq_len - patch_len) % stride:
             raise ValueError("patch settings must cover the sequence exactly")
+        if in_channels < 1:
+            raise ValueError("in_channels must be positive")
         self.patch_len = patch_len
         self.stride = stride
+        self.in_channels = in_channels
         self.patch_count = (seq_len - patch_len) // stride + 1
-        self.patch_embed = nn.Linear(patch_len, d_model)
+        self.patch_embed = nn.Linear(patch_len * in_channels, d_model)
         self.position = nn.Parameter(torch.zeros(1, self.patch_count, d_model))
         layer = nn.TransformerEncoderLayer(
             d_model=d_model,
@@ -112,7 +116,16 @@ class PatchTSTConditioned(nn.Module):
     def forward(
         self, x: torch.Tensor, cond: torch.Tensor | None = None
     ) -> torch.Tensor:
+        if x.ndim == 2:
+            if self.in_channels != 1:
+                raise ValueError("2D input requires in_channels=1")
+            x = x.unsqueeze(-1)
+        elif x.ndim != 3:
+            raise ValueError("input must be [batch, time] or [batch, time, channel]")
+        if x.shape[-1] != self.in_channels:
+            raise ValueError("input channel count does not match in_channels")
         patches = x.unfold(dimension=1, size=self.patch_len, step=self.stride)
+        patches = patches.reshape(x.shape[0], self.patch_count, -1)
         z = self.patch_embed(patches) + self.position
         z = self.encoder(z)
         if self.cond_mlp is not None:

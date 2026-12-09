@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "experiment_id": "XPR-R3-SC25-SLOPE-2026-12-09",
+  "status": "completed_route3_sc25",
+  "scope": {
+    "route": 3,
+    "target_cycle": 25,
+    "route4_in_scope": false,
+    "parallel_arms": ["r3_0_ssn", "r3_1_ssn_slope"]
+  },
+  "data": {
+    "monthly_ssn_path": "data/monthly_ssn_1867-02_2020-10.csv",
+    "cycle_features_path": "data/xiong_2021_paper_precursors_12_25.csv",
+    "input_windows_path": "data/route3_sc25_slope_2026-12-09/route3_sc25_input_windows.csv",
+    "training_target_cycles": [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24],
+    "forecast_target_cycle": 25,
+    "history_months": 132,
+    "horizon_months": 132,
+    "forecast_origin": "2019-11",
+    "history_start": "2008-12",
+    "target_start": "2019-12",
+    "target_end": "2030-11",
+    "evaluation_start": "2019-12",
+    "evaluation_end": "2025-07",
+    "gaussian_sigma": 3.6,
+    "gaussian_mode": "reflect",
+    "gaussian_truncate": 4.0,
+    "slope_method": "np.gradient(edge_order=2)",
+    "slope_unit": "SSN/month",
+    "target_series": "ssn_gaussian"
+  },
+  "arms": {
+    "r3_0_ssn": {
+      "input_channels": ["ssn_smoothed"],
+      "in_channels": 1
+    },
+    "r3_1_ssn_slope": {
+      "input_channels": ["ssn_smoothed", "slope_per_month"],
+      "in_channels": 2
+    }
+  },
+  "training": {
+    "seeds": [11, 22, 33, 44, 55],
+    "epochs": 1500,
+    "input_transform": "none",
+    "target_transform": "none",
+    "loss": "masked_mse",
+    "peak_loss_weight": 0.0,
+    "smooth_loss_weight": 0.0,
+    "optimizer": "AdamW",
+    "learning_rate": 0.002,
+    "weight_decay": 0.0001,
+    "scaler_fit_scope": "training_windows_only",
+    "architecture": {
+      "patch_len": 11,
+      "stride": 11,
+      "d_model": 64,
+      "n_heads": 4,
+      "n_layers": 2
+    }
+  },
+  "evaluation": {
+    "primary_arm": "r3_1_ssn_slope",
+    "control_arm": "r3_0_ssn",
+    "metrics": ["mae", "rmse", "bias", "peak", "peak_date", "peak_abs_error", "peak_time_error_months"]
+  },
+  "route4": {
+    "status": "TODO_ONLY",
+    "definition": "apply a separate peak correction after the route 3 direct forecast"
+  }
+}

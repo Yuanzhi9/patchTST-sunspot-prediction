@@ -1,0 +1,61 @@
+{
+  "experiment_id": "XPR-R3-SC25-SLOPE-2026-12-09",
+  "arm": "r3_1_ssn_slope",
+  "seed": 55,
+  "epochs": 1500,
+  "smoke": false,
+  "architecture": {
+    "seq_len": 132,
+    "horizon": 132,
+    "patch_len": 11,
+    "stride": 11,
+    "d_model": 64,
+    "n_heads": 4,
+    "n_layers": 2,
+    "in_channels": 2
+  },
+  "input_channels": [
+    "ssn_smoothed",
+    "slope_per_month"
+  ],
+  "training_cycles": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+  ],
+  "forecast_origin": "2019-11-01",
+  "forecast_start": "2019-12-01",
+  "forecast_end": "2030-11-01",
+  "input_transform": "none",
+  "target_transform": "none",
+  "loss": "masked_mse",
+  "peak_loss_weight": 0.0,
+  "smooth_loss_weight": 0.0,
+  "route4_applied": false,
+  "scalers": {
+    "input_channels": [
+      "ssn_smoothed",
+      "slope_per_month"
+    ],
+    "input_mean": [
+      85.25201416015625,
+      -0.09060828387737274
+    ],
+    "input_std": [
+      65.7721939086914,
+      3.6857681274414062
+    ],
+    "target_mean": 82.22242736816406,
+    "target_std": 63.847068786621094
+  }
+}

@@ -17,6 +17,7 @@
 SC25：三组对照，当前顶层结果
 SC24：三组重新训练回测
 SC26：仅平滑 SSN 直接输出，目前是诊断性方法演示
+SC25 路线 3：平滑 SSN + 斜率直接预测，已完成负结果
 ```
 
 SC26 当前形式起报点 `2026-04` 的官方中心平滑值使用了截至 `2026-10` 的
@@ -49,6 +50,8 @@ python3 scripts/audit_patchtst_leakage.py --experiment-id XPR25-R1-RAMASWAMY-202
 - [预尸检](docs/PREMORTEM_2026-12-09_XIONG_PATCHTST.md)
 - [实验登记表](experiments/registry.csv)
 - [SC25 三组对照结果](docs/RESULTS_2026-12-09_PATCHTST_SC25_THREEWAY.md)
+- [路线 3 SC25 结果](docs/RESULTS_2026-12-09_ROUTE3_SC25_SLOPE.md)
+- [路线 3/4 计划](docs/PLAN_ROUTE3_ROUTE4_2026-12-09.md)
 - [SC24 三组回测结果](docs/RESULTS_2026-12-09_PATCHTST_SC24_THREEWAY.md)
 - [SC26 直接输出说明](docs/RESULTS_2026-12-09_SC26_SMOOTH_ONLY_DIRECT.md)
 - [SC25 V3 因果组件](docs/RESULTS_2026-12-09_PATCHTST_SC25_V3.md)

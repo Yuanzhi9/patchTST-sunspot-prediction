@@ -32,6 +32,10 @@ epochs：1500
 这与此前 SC25 结果方向不同，说明在当前 PatchTST 实现和 12 个训练周期下，
 额外参数不是稳定增益，可能在 SC24 上加剧了小样本过拟合。
 
+> ⚠️ 本轮“仅平滑 SSN”臂的训练窗口平滑端点存在与 SC25 相同的逐窗口越界
+> 风险，详见 `ERRORS_AND_CORRECTIONS_2026-12-09.md` §2.5。论文参数与因果
+> 参数组使用 `ssn_raw`，不受该条影响。
+
 ## 图件
 
 - `results/patchtst_sc24_threeway_academic.png`
