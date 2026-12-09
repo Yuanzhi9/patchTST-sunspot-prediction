@@ -6,9 +6,9 @@
 > **更新时机**：① 每个实验收尾（跑后五件事的第五件）② 换分支/换环境 ③ 一轮讨论定了决策。
 | 字段 | 值 | 证据指针 |
 |---|---|---|
-| 当前阶段 | 精确 SC24/SC25 五 seed 两步验证完成；V0 all4 选为整曲线主模型 | `project_docs/REPORT_2026-12-01_teacher_two_step_validation.md` |
-| 当前任务 | `B26M-SC26-AB` 完成：raw V0 五 seed 重训；A/B R1B 与 gated/free 曲线已生成，定向泄漏审计 PASS，待景修验收 | `EXPERIMENT_B26M-SC26-AB_2026-12-02.md` |
-| SC26 raw A/B | V0=`102.52@2035-12`；A R1B=`212.59`，B R1B=`219.02`；gated 均 1/5，中位 `105.66`；raw 峰谷无平滑 | `sc26_ab_2026-12-02/audit.json` |
+| 当前阶段 | new-seed 2024–2028 门控与论文图件完成；敏感性实验待跑 | `project_docs/REPORT_2026-12-09_gate_seed_stability.md` |
+| 当前任务 | 新门控 24 关、25/26 开；事件中心/H/Ridge 敏感性待补 | `EXPERIMENT_B26M-NEWSEED-ROBUSTNESS_2026-12-09.md` |
+| 新 seed 门控 | 2024–2028：SC24 raw/13m=0/5；SC25/26 raw/13m=5/5；tau=0.25，稳定带0.20–0.26 | `analysis/GATE_SEED_STABILITY_2026-12-09/audit.json` |
 | 当前基线（月均） | PR24 `D128` reference；D112/D144/D160 未稳定超过；历史锚点见账本 | `EXPERIMENT_B26M-capacity-refine_2026-11-21.md` |
 | PR24 参考基线 | `PR24-SL132-PL36-S18-D128-H8-E2-F2048-DO02-FC02-LR3E4-BS32`；物理反变换后 clip0，不宣称峰幅已校准 | `project_docs/PR24_BASELINE_ACCEPTANCE_2026-11-23.md` |
 | A0 口径对照 | raw Full/Block24=26.913/27.331；13m=16.439/17.903；归一化误差 0.400/0.263 | `EXPERIMENT_B26M-A0-raw-vs-smoothed_2026-11-23.md` |
@@ -34,7 +34,7 @@
 | 选模口径 | ⚠️ 未定死：best-val 与 val 单起点轨迹基本打平，双轨并列报告 | `EXP-RULE-*_2026-10-11.md` |
 | B26M 残余不确定性 | lr 仅三 seed 略优；batch/seq 结论限当前配方；五折不等于未来顺序审计 | `EXPERIMENT_B26M-followup_validation_2026-11-19.md` |
 | 冻结队列 | 平滑 / 相位特征 / 非负约束 / 谷时分类 / scheduled sampling / 多配置集成 | `plan_preregistration_2026-10-11.md` |
-| 未来预测 | 正式 eval-mode PR24 base：raw 104.82@2035-06；13m 128.39@2035-02；旧 128.21/146.07 为 train-mode Dropout 结果 | `analysis/pr24_evalmode_future_2026-11-29/forecasts/baseline/` |
+| 当前峰修输出 | 新 seed：SC25 raw/13m=210.609/144.590；SC26 raw/13m=212.585@2035-09/165.237@2034-12 | `analysis/GATE_SEED_STABILITY_2026-12-09/paper_newseed/metrics_summary.csv` |
 | 未来方法族图 | 10 张主图均为 PNG+PDF；主图圆点=峰、倒三角=谷，图下逐条列日期和 SSN；含历史 MT-3aux 137/153 与 eval-mode 版本 | `analysis/pr24_evalmode_future_2026-11-29/audit.json` |
 | 文献对照 | 峰时与文献接近；raw 峰幅约 106.95，处于高估计 150–181 的低端 | `analysis/literature_comparison/` |
 | 长时距备选 | block24 仍最稳；主峰候选按 forecast origin 比较，P2 残差审计未启动 | `project_docs/RESEARCH_2026-11-23_peak_amplitude_time_evidence.md` |
@@ -44,4 +44,4 @@
 | V3 两步扩展 | 同切分 Stage1 20/20；160/160 行；审计 PASS；篡改未来真值最大预测变化 7.63e-5 | `analysis/v3_two_stage_extended_2026-12-01/audit.json` |
 | 峰值误差审计 | Stage1 独立重训 20/20，event/mask/排名完全复现；峰值误差须按逐 seed 绝对误差汇总；仅能称 SC24/25 验证集最佳 | `project_docs/AUDIT_2026-12-01_peak_error_best.md` |
 | 峰值最佳（历史验证） | SC24/25 验证集内 raw Ridge gated 平均峰误差 12.96；13m event 13.25；不可当独立泛化证明 | `analysis/peak_error_audit_2026-12-01/cycle_composite_peak_ranking.csv` |
-| 最后核对 | 2026-12-02 A/B 目标遮蔽 6/6、截断 6/6、5 V0 与 25 条曲线完整性均 PASS | `sc26_ab_2026-12-02/audit.json` |
+| 最后核对 | 2026-12-09 新 seed 60 run + 8 组图完成；门控/图形审计 PASS；commit `073104fa` | `yubaocailiao/prototype_academic-newseed/figure_data_audit.json` |

@@ -36,6 +36,8 @@
 
 | ID | 日期 | 阶段 | 一句话改动 | 数据/配置 | 物理 MAE 全步 | step0 | R² | 结论 | 行号 | 有config? |
 |----|------|------|-----------|----------|--------------|-------|-----|------|------|-----------|
+| **B26M-SEED-ENVELOPE-GATE** | 12.09 | Stage 10 | 周期级 seed-envelope 门控 + 新 5 seed 重训与论文图件 | new=2024–2028；old=2019–2023；SC24/25/26；raw/13m；60 new runs | — | — | — | SC24 0/5、SC25/26 5/5；SC25 raw/13m MAE 降至22.946/11.756；figure audit PASS | `EXPERIMENT_B26M-SEED-ENVELOPE-GATE_2026-12-09.md` | ✅ |
+| **B26M-SC2425-SC26-FREEZE** | 12.08 | Stage 10 | VALFREEZE 40 + DEPLOYFREEZE 20 隔离重训；基线/V0/固定配置统一出图与手算审计 | raw/13m；SC24/SC25 各5 seed；SC26 raw 2026-10、13m 2026-04；50ep | — | — | — | VAL与旧证据最大差4.55e-13；raw SC25峰幅平均绝对误差5.391；SC26 A-hat 212.585/165.237；SC26主配置无门控5/5 | `project_docs/REPORT_2026-12-08_SC2425_SC26_freeze_60run.md` | ✅ |
 | **B26M-SC26-AB** | 12.02 | Stage 10 | raw V0 五 seed 重训；R1B 平滑下降 A 与 raw 下降 B 对照 | raw 至 2026-10；seeds2019–2023；Ridge alpha10；168 月；block24；无 raw 后处理平滑 | — | — | — | A：SC25 210.61、SC26 212.59；B：SC25 232.92、SC26 219.02；目标遮蔽 6/6、截断 6/6 PASS；SC26 待真值 | `EXPERIMENT_B26M-SC26-AB_2026-12-02.md` | ✅ |
 | **B26M-26YUCE** | 12.01 | Stage 10 | 修正 Stage1 四头标签后重训 SC26，输出 Ridge gated 主模型与 free 对照 | raw 至 2026-10；13m 至 2026-04；V0+Stage1 各10 runs；seeds2019–2023；block24/168 | — | — | — | gated raw 1/5、97.48；smooth13 0/5、120.07；free raw 202.82（曲线峰212.59）、smooth13 165.24 | `EXPERIMENT_B26M-26YUCE_2026-12-01.md` | ✅ |
 | **TEACHER-TWO-STEP** | 12.01 | Stage 10 | 精确周期切分比较 base/V0/V3，再比较独立 R1A 与 R1A+R1B | raw/13m 分轨；SC24 完整、SC25 已观测；五 seed；60 整曲线 | raw SC24 23.189/V0；13m 11.137/V0 | — | — | V0 选为整曲线主模型；独立 R1A 仅机制上界；R1A+R1B 需门控 | `project_docs/REPORT_2026-12-01_teacher_two_step_validation.md` | ✅ |
@@ -1767,3 +1769,50 @@ SC26 曲线：
 证据：`EXPERIMENT_B26M-SC26-AB_2026-12-02.md`、
 `sc26_ab_2026-12-02/audit.json`、
 `sc26_ab_2026-12-02/figures/SC26_AB_raw_forecast.png`。
+
+### B26M SEED-ENVELOPE-GATE（2026-12-09）
+
+目的：把 seed 级事件门控替换为周期级“严重低估 + 事件一致”门控，
+并以新 seed `2024–2028` 作为论文主结果。
+
+门控：
+
+```text
+G_k = 1[(Ahat_k - max_seed(V0 peak)) / current_peak > 0.25
+      and all_seed |event_center - V0 peak| <= 24]
+```
+
+结果：
+
+- 新 seed：SC24 raw/13m `0/5`；SC25/26 raw/13m `5/5`；
+- 旧 seed 与 10 seed 合并模式相同；
+- `tau=0.20–0.26` 内模式不变；
+- SC25 新 seed 门控后 MAE：
+  - raw `26.388 -> 22.946`；
+  - 13m `22.516 -> 11.756`；
+- SC26 新 seed 固定峰幅：
+  - raw `212.585 @ 2035-09`；
+  - 13m `165.237 @ 2034-12`。
+
+完整性：
+
+- 60 个新训练 run：30 baseline + 30 V0 all4；
+- 60 forecast、50 block、60 config、60 checkpoint、60 log；
+- 无空日志、无训练错误；
+- 8 组 PNG+PDF 图件，图形数据审计 PASS。
+
+边界：
+
+- SC24/25 仍为开发历史，不是独立盲测；
+- SC26 无真值；
+- 新 seed 不是模型结构升级；
+- 本实验跑前未先写模板和预尸检，已作为流程缺陷记录。
+
+证据：
+
+```text
+EXPERIMENT_B26M-SEED-ENVELOPE-GATE_2026-12-09.md
+project_docs/REPORT_2026-12-09_gate_seed_stability.md
+analysis/GATE_SEED_STABILITY_2026-12-09/audit.json
+yubaocailiao/prototype_academic-newseed/figure_data_audit.json
+```

@@ -818,3 +818,9 @@ B26M-26YUCE-CORRECTION  raw_extrema_status=INVALID_POSTPROCESS_SMOOTHING  retain
 
 # [2026-12-02] SC26 raw V0 重训与 R1B A/B
 B26M-SC26-AB  v0_runs=5/5  epochs=50/50  raw_origin=2026-10  horizon=168  block=24  A_SC25=210.609(true216)_A_SC26=212.585  B_SC25=232.924(true216)_B_SC26=219.020  V0_peak=102.520@2035-12  A_gated=1/5_median105.659_range97.644-212.585  B_gated=1/5_median105.659_range97.644-219.020  A_free=212.585  B_free=219.020  trough=2030-08/0.000  raw_smoothing=none  target_blindness=6/6_PASS  truncation=6/6_PASS  future_truth=false  approval=pending  evidence=EXPERIMENT_B26M-SC26-AB_2026-12-02.md
+
+# [2026-12-08] SC24/25 验证 + SC26 部署 60-run 证据冻结
+B26M-SC2425-SC26-FREEZE  val=40/40_epochs50  deploy=20/20_epochs50  val_rows=60  val_reconciliation=PASS_max_abs=4.547e-13  r1b_Ahat=raw212.585_smooth13=165.237  origins=raw2026-10_smooth2026-04  sc26_fixed_gate=disabled_5/5_both  sc26_fixed_peak=raw212.585_smooth13=165.237  gated_reference=raw1/5_smooth0/5  future_truth=false  evidence=project_docs/REPORT_2026-12-08_SC2425_SC26_freeze_60run.md
+
+# [2026-12-09] 新 seed 门控稳定性与论文图件
+B26M-SEED-ENVELOPE-GATE  new_seeds=2024-2028  old_seeds=2019-2023  gate=cycle_seed_envelope  tau=0.25_event_tolerance=24  sc24=raw0/5_smooth0/5  sc25=raw5/5_smooth5/5  sc26=raw5/5_smooth5/5  old_and_pooled_pattern=PASS  tau_stable_range=0.20-0.26  sc25_mae=raw26.388_to22.946_smooth22.516_to11.756  sc26_peak=raw212.585@2035-09_smooth165.237@2034-12  figures=8xPNG+PDF  figure_audit=PASS  commit=073104fa
